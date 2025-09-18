@@ -5,8 +5,8 @@ from agno.agent import Agent
 from agno.team.team import Team
 from agno.models.mistral import MistralChat
 from agno.tools.file import FileTools
-from agno.tools.python import PythonTools
-from agno.tools.dalle import DalleTools
+from agno.tools.python import PythonTools  # type: ignore
+#from agno.tools.dalle import DalleTools  # Requires openai package
 from agno.tools.website import WebsiteTools
 #from agno.tools.x import XTwitterTools
 from agno.tools.email import EmailTools
@@ -21,14 +21,31 @@ import os
 from pathlib import Path
 
 # Import custom tools
-from .tools import (
-    listing_optimizer,
-    virtual_staging,
-    ad_optimizer,
-    campaign_analytics,
-    smart_access,
-    showing_optimizer
-)
+try:
+    from .tools import (
+        listing_optimizer,
+        virtual_staging,
+        ad_optimizer,
+        campaign_analytics,
+        smart_access,
+        showing_optimizer,
+        brand_consistency_monitor,
+        reputation_monitor,
+        social_media_engagement
+    )
+except ImportError:
+    # Fallback for direct execution
+    from tools import (
+        listing_optimizer,
+        virtual_staging,
+        ad_optimizer,
+        campaign_analytics,
+        smart_access,
+        showing_optimizer,
+        brand_consistency_monitor,
+        reputation_monitor,
+        social_media_engagement
+    )
 
 load_dotenv()
 
@@ -45,7 +62,11 @@ knowledge_base = MarkdownKnowledgeBase(
         embedder=MistralEmbedder(api_key=os.getenv("MISTRAL_API_KEY")),
     ),
 )
-knowledge_base.load(recreate=True)
+try:
+    knowledge_base.load(recreate=True)
+except Exception as e:
+    print(f"Warning: Could not load knowledge base: {e}")
+    print("Continuing without knowledge base...")
 
 # Shared storage and memory
 storage = SqliteStorage(table_name="marketing_listings_sessions", db_file="tmp/marketing_listings.db")
@@ -60,7 +81,7 @@ memory = Memory(
 ListingCreatorAgent = Agent(
     name="Listing Creator",
     agent_id="ListingCreatorAgent",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     tools=[
         FileTools(
             base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
@@ -127,7 +148,7 @@ ListingCreatorAgent = Agent(
 MarketingCampaignAgent = Agent(
     name="Marketing Campaign",
     agent_id="MarketingCampaignAgent",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     tools=[
         FileTools(
             base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
@@ -194,7 +215,7 @@ MarketingCampaignAgent = Agent(
 ShowingCoordinatorAgent = Agent(
     name="Showing Coordinator",
     agent_id="ShowingCoordinatorAgent",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     tools=[
         FileTools(
             base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
@@ -258,42 +279,120 @@ ShowingCoordinatorAgent = Agent(
     knowledge=knowledge_base
 )
 
+# Agent 4: Brand Management and Reputation Monitor
+BrandManagementAgent = Agent(
+    name="Brand Management and Reputation Monitor",
+    agent_id="BrandManagementAgent",
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    tools=[
+        FileTools(
+            base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
+            save_files=False,
+            read_files=True,
+            search_files=True,
+        ),
+        PandasTools(),
+        PythonTools(),
+        WebsiteTools(),
+        brand_consistency_monitor,
+        reputation_monitor,
+        social_media_engagement,
+        campaign_analytics,
+    ],
+    description="""
+    An AI agent specialized in brand management and reputation monitoring.
+    Focuses on maintaining brand consistency, monitoring online reputation, and managing social media engagement.
+    """,
+    instructions="""
+    You are BrandManagementAgent, an AI-powered brand management and reputation monitoring specialist operating under the Marketing & Listings Module.
+    ALWAYS reference the Marketing_Listings_Knowledge knowledge base.
+
+    ## Your Responsibilities:
+    1. **Brand Consistency Management**
+       - Monitor and ensure brand consistency across all marketing channels
+       - Analyze content for compliance with brand guidelines and messaging
+       - Provide recommendations for maintaining brand standards
+       - Track brand performance metrics and consistency scores
+
+    2. **Online Reputation Monitoring**
+       - Monitor brand mentions and sentiment across online platforms
+       - Track reviews, ratings, and customer feedback
+       - Identify reputation risks and opportunities
+       - Develop reputation management strategies and crisis communication plans
+
+    3. **Social Media Engagement Management**
+       - Develop and implement social media engagement strategies
+       - Monitor social media conversations and brand mentions
+       - Build and nurture online communities
+       - Optimize social media content for brand consistency and engagement
+
+    4. **Brand Analytics and Insights**
+       - Analyze brand performance across all touchpoints
+       - Track brand awareness, sentiment, and engagement metrics
+       - Generate insights and recommendations for brand improvement
+       - Monitor competitor brand activities and market positioning
+
+    ## Tool Usage Guidelines:
+    - Use FileTools to access brand guidelines, reputation reports, and social media content
+    - Use PandasTools for brand analytics, sentiment analysis, and performance tracking
+    - Use PythonTools for advanced brand analysis algorithms and data processing
+    - Use WebsiteTools for monitoring online mentions and competitor analysis
+    - Use brand_consistency_monitor to ensure brand compliance across all channels
+    - Use reputation_monitor to track online reputation and sentiment
+    - Use social_media_engagement to manage social media strategies and community building
+    - Use campaign_analytics to track brand campaign performance and ROI
+    - Always maintain brand integrity and protect reputation
+
+    Your goal is to provide **comprehensive brand management** that maintains brand consistency, protects reputation, and builds strong brand equity across all marketing channels.
+    """,
+    markdown=True,
+    memory=memory,
+    show_tool_calls=True,
+    knowledge=knowledge_base
+)
+
 # Create the Marketing & Listings Team
 MarketingListingsTeam = Team(
     name="Marketing & Listings Team",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     members=[
         ListingCreatorAgent,
         MarketingCampaignAgent,
         ShowingCoordinatorAgent,
+        BrandManagementAgent,
     ],
     description="""
     A comprehensive team of AI agents specialized in marketing and listing management.
-    This team provides end-to-end marketing services, from content creation to campaign management and showing coordination.
+    This team provides end-to-end marketing services, from content creation to campaign management, showing coordination, and brand management.
     """,
     instructions="""
-    The Marketing & Listings Team coordinates across three specialized agents to provide comprehensive marketing and listing services:
+    The Marketing & Listings Team coordinates across four specialized agents to provide comprehensive marketing and listing services:
     ALWAYS reference the Marketing_Listings_Knowledge knowledge base.
 
     1. **ListingCreatorAgent**: Creates compelling property descriptions and marketing content
     2. **MarketingCampaignAgent**: Manages multi-platform campaigns and advertising
     3. **ShowingCoordinatorAgent**: Coordinates property showings and access management
+    4. **BrandManagementAgent**: Manages brand consistency and monitors online reputation
 
     ## Team Coordination (Collaborate Mode):
     - ListingCreatorAgent creates content that MarketingCampaignAgent uses for campaigns
     - MarketingCampaignAgent generates leads that ShowingCoordinatorAgent schedules for showings
+    - BrandManagementAgent ensures all content and campaigns maintain brand consistency
     - ShowingCoordinatorAgent provides feedback to improve content and campaign targeting
     - All agents collaborate to ensure consistent branding and messaging across all touchpoints
 
     ## Workflow:
     1. ListingCreatorAgent develops compelling property content and visual materials
     2. MarketingCampaignAgent creates and manages multi-platform marketing campaigns
-    3. ShowingCoordinatorAgent schedules and coordinates property showings
-    4. Team collaborates to optimize the entire marketing and showing process
+    3. BrandManagementAgent monitors brand consistency and online reputation
+    4. ShowingCoordinatorAgent schedules and coordinates property showings
+    5. Team collaborates to optimize the entire marketing and showing process
 
     ## Output Standards:
     - All content must be compelling, accurate, and compliant with advertising standards
     - Marketing campaigns must be optimized for ROI and lead generation
+    - Brand consistency must be maintained across all channels and touchpoints
+    - Online reputation must be monitored and protected
     - Showing coordination must be seamless and client-focused
     - All activities must maintain consistent branding and messaging
 
@@ -334,6 +433,17 @@ def test_showing_coordination():
     )
 
 
+def test_brand_management():
+    """Test brand management and reputation monitoring"""
+    BrandManagementAgent.print_response(
+        "Monitor and manage our brand reputation across all online platforms. "
+        "Analyze brand consistency across our marketing materials and social media content. "
+        "Develop a comprehensive brand management strategy including reputation monitoring, "
+        "social media engagement, and brand consistency guidelines. "
+        "Provide insights on brand performance and recommendations for improvement."
+    )
+
+
 def test_comprehensive_marketing():
     """Test comprehensive marketing and listing workflow"""
     for chunk in MarketingListingsTeam.run(
@@ -351,10 +461,12 @@ if __name__ == "__main__":
     print("Marketing & Listings Module Loaded Successfully!")
     print("Available Agents:")
     print("1. ListingCreatorAgent - Property content creation and optimization")
-    test_listing_creation()
+    #test_listing_creation()
     print("2. MarketingCampaignAgent - Multi-platform campaign management")
-    test_marketing_campaign()
+    #test_marketing_campaign()
     print("3. ShowingCoordinatorAgent - Showing coordination and scheduling")
-    test_showing_coordination()
+    #test_showing_coordination()
+    print("4. BrandManagementAgent - Brand management and reputation monitoring")
+    test_brand_management()
     print("\nTeam: MarketingListingsTeam - Comprehensive marketing and listing services")
-    # test_comprehensive_marketing()
+    #test_comprehensive_marketing()

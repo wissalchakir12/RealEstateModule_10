@@ -777,3 +777,633 @@ def crm_integration(
             "automation": "Set up automated sync if needed"
         }
     }
+
+
+@tool(
+    name="lead_nurturing_campaign",
+    description="Create and manage personalized lead nurturing campaigns",
+    show_result=True,
+)
+def lead_nurturing_campaign(
+    lead_segment: str,
+    campaign_type: str,
+    lead_data: List[Dict[str, Any]],
+    content_preferences: Optional[Dict[str, Any]] = None,
+    campaign_duration: int = 30,
+) -> Dict[str, Any]:
+    """
+    Create and manage personalized lead nurturing campaigns.
+    
+    Args:
+        lead_segment: Segment of leads (buyers, sellers, investors, first_time_buyers)
+        campaign_type: Type of campaign (educational, promotional, seasonal, re_engagement)
+        lead_data: List of lead information dictionaries
+        content_preferences: Content preferences and personalization rules
+        campaign_duration: Campaign duration in days
+        
+    Returns:
+        Dictionary containing campaign details and execution plan
+    """
+    # Default content preferences
+    default_preferences = {
+        "content_types": ["email", "sms", "social_media"],
+        "frequency": "weekly",
+        "personalization_level": "high",
+        "call_to_action": "schedule_consultation"
+    }
+    
+    preferences = content_preferences or default_preferences
+    
+    # Campaign templates based on segment and type
+    campaign_templates = {
+        "buyers": {
+            "educational": {
+                "subject_lines": [
+                    "First-Time Home Buyer Guide: Your Complete Checklist",
+                    "Understanding Mortgage Options: What You Need to Know",
+                    "Neighborhood Spotlight: Finding Your Perfect Community"
+                ],
+                "content_topics": [
+                    "Home buying process overview",
+                    "Financing options and pre-approval",
+                    "Market trends and timing",
+                    "Property inspection checklist",
+                    "Closing process explained"
+                ],
+                "cta_options": ["Download Guide", "Schedule Consultation", "Get Pre-approved"]
+            },
+            "promotional": {
+                "subject_lines": [
+                    "Exclusive Property Preview: New Listings Just for You",
+                    "Limited Time: Special Buyer Incentives Available",
+                    "Hot Market Alert: Properties Selling Fast"
+                ],
+                "content_topics": [
+                    "New property listings",
+                    "Market opportunities",
+                    "Special incentives and programs",
+                    "Urgent market updates"
+                ],
+                "cta_options": ["View Properties", "Schedule Showing", "Make Offer"]
+            }
+        },
+        "sellers": {
+            "educational": {
+                "subject_lines": [
+                    "Maximize Your Home's Value: Seller's Preparation Guide",
+                    "Market Timing: When is the Best Time to Sell?",
+                    "Pricing Strategy: How to Price Your Home Right"
+                ],
+                "content_topics": [
+                    "Home preparation and staging",
+                    "Market analysis and pricing",
+                    "Marketing strategies",
+                    "Negotiation tactics",
+                    "Closing process for sellers"
+                ],
+                "cta_options": ["Get Market Analysis", "Schedule Consultation", "Request Valuation"]
+            },
+            "promotional": {
+                "subject_lines": [
+                    "Your Home Could Sell in 30 Days: Let's Make It Happen",
+                    "Exclusive Seller Program: Premium Marketing Package",
+                    "Market Update: Your Neighborhood is Hot Right Now"
+                ],
+                "content_topics": [
+                    "Market conditions and opportunities",
+                    "Marketing packages and services",
+                    "Success stories and testimonials",
+                    "Urgent market updates"
+                ],
+                "cta_options": ["Get Free Valuation", "Schedule Consultation", "Start Marketing"]
+            }
+        }
+    }
+    
+    # Get campaign template
+    template = campaign_templates.get(lead_segment, {}).get(campaign_type, {})
+    
+    # Create campaign structure
+    campaign_phases = []
+    total_leads = len(lead_data)
+    
+    # Phase 1: Welcome and Introduction (Days 1-3)
+    campaign_phases.append({
+        "phase": 1,
+        "name": "Welcome & Introduction",
+        "duration_days": 3,
+        "content": {
+            "email": {
+                "subject": f"Welcome to Your {lead_segment.title()} Journey!",
+                "template": "welcome_intro",
+                "personalization": ["name", "location", "property_type"]
+            },
+            "sms": {
+                "message": "Welcome! I'm here to help with your real estate goals. Reply with any questions!",
+                "timing": "immediate"
+            }
+        },
+        "target_leads": total_leads
+    })
+    
+    # Phase 2: Educational Content (Days 4-14)
+    educational_days = min(10, campaign_duration - 6)
+    for i, topic in enumerate(template.get("content_topics", [])[:3]):
+        campaign_phases.append({
+            "phase": 2 + i,
+            "name": f"Educational: {topic}",
+            "duration_days": max(2, educational_days // 3),
+            "content": {
+                "email": {
+                    "subject": template.get("subject_lines", [f"Real Estate Insights: {topic}"])[i % len(template.get("subject_lines", []))],
+                    "template": "educational_content",
+                    "personalization": ["name", "location", "budget", "timeline"]
+                },
+                "social_media": {
+                    "platforms": ["facebook", "linkedin"],
+                    "content_type": "educational_post",
+                    "timing": "business_hours"
+                }
+            },
+            "target_leads": total_leads
+        })
+    
+    # Phase 3: Engagement and Conversion (Days 15-25)
+    campaign_phases.append({
+        "phase": len(campaign_phases) + 1,
+        "name": "Engagement & Conversion",
+        "duration_days": 10,
+        "content": {
+            "email": {
+                "subject": "Ready to Take the Next Step?",
+                "template": "conversion_focused",
+                "personalization": ["name", "property_preferences", "timeline"]
+            },
+            "phone": {
+                "script": "follow_up_call",
+                "timing": "business_hours",
+                "target": "high_engagement_leads"
+            }
+        },
+        "target_leads": int(total_leads * 0.6)  # Target 60% of leads
+    })
+    
+    # Phase 4: Re-engagement (Days 26-30)
+    campaign_phases.append({
+        "phase": len(campaign_phases) + 1,
+        "name": "Re-engagement",
+        "duration_days": 5,
+        "content": {
+            "email": {
+                "subject": "Don't Miss Out: Special Opportunity Just for You",
+                "template": "re_engagement",
+                "personalization": ["name", "previous_interests"]
+            },
+            "sms": {
+                "message": "Quick check-in: Still interested in your real estate goals?",
+                "timing": "afternoon"
+            }
+        },
+        "target_leads": int(total_leads * 0.3)  # Target 30% of leads
+    })
+    
+    # Calculate campaign metrics
+    total_emails = sum(phase["target_leads"] for phase in campaign_phases if "email" in phase["content"])
+    total_sms = sum(phase["target_leads"] for phase in campaign_phases if "sms" in phase["content"])
+    total_calls = sum(phase["target_leads"] for phase in campaign_phases if "phone" in phase["content"])
+    
+    return {
+        "campaign_info": {
+            "campaign_id": f"nurture_{lead_segment}_{campaign_type}_{datetime.now().strftime('%Y%m%d')}",
+            "lead_segment": lead_segment,
+            "campaign_type": campaign_type,
+            "total_leads": total_leads,
+            "duration_days": campaign_duration,
+            "start_date": datetime.now().isoformat(),
+            "end_date": (datetime.now() + timedelta(days=campaign_duration)).isoformat()
+        },
+        "campaign_phases": campaign_phases,
+        "content_strategy": {
+            "templates_used": template,
+            "personalization_rules": preferences,
+            "content_calendar": campaign_phases
+        },
+        "execution_plan": {
+            "total_emails": total_emails,
+            "total_sms": total_sms,
+            "total_calls": total_calls,
+            "automation_triggers": [
+                "lead_engagement_score",
+                "response_rate_threshold",
+                "time_based_triggers"
+            ]
+        },
+        "success_metrics": {
+            "open_rate_target": 0.25,
+            "click_rate_target": 0.05,
+            "response_rate_target": 0.15,
+            "conversion_rate_target": 0.08
+        },
+        "optimization_recommendations": [
+            "A/B test subject lines for better open rates",
+            "Personalize content based on lead behavior",
+            "Adjust timing based on engagement patterns",
+            "Implement dynamic content based on lead preferences"
+        ]
+    }
+
+
+@tool(
+    name="conversion_optimizer",
+    description="Analyze and optimize lead conversion rates through A/B testing and behavior analysis",
+    show_result=True,
+)
+def conversion_optimizer(
+    campaign_data: Dict[str, Any],
+    conversion_goals: List[str],
+    test_duration: int = 14,
+    test_variants: int = 2,
+) -> Dict[str, Any]:
+    """
+    Analyze and optimize lead conversion rates through A/B testing and behavior analysis.
+    
+    Args:
+        campaign_data: Campaign performance data and metrics
+        conversion_goals: List of conversion goals (email_open, link_click, form_submit, appointment_booked)
+        test_duration: Duration of A/B test in days
+        test_variants: Number of test variants to create
+        
+    Returns:
+        Dictionary containing A/B test results and optimization recommendations
+    """
+    # Simulate A/B test results
+    test_results = {}
+    
+    for goal in conversion_goals:
+        # Generate test variants
+        variants = []
+        for i in range(test_variants):
+            # Simulate different performance metrics
+            base_rate = np.random.uniform(0.1, 0.3)  # Base conversion rate
+            variant_improvement = np.random.uniform(0.8, 1.3)  # 80% to 130% of base
+            conversion_rate = base_rate * variant_improvement
+            
+            variants.append({
+                "variant_id": f"variant_{i+1}",
+                "conversion_rate": round(conversion_rate, 4),
+                "sample_size": np.random.randint(100, 1000),
+                "confidence_level": 0.95,
+                "statistical_significance": conversion_rate > base_rate * 1.1
+            })
+        
+        # Find winning variant
+        winning_variant = max(variants, key=lambda x: x["conversion_rate"])
+        
+        test_results[goal] = {
+            "variants": variants,
+            "winning_variant": winning_variant,
+            "improvement_percentage": round((winning_variant["conversion_rate"] - min(v["conversion_rate"] for v in variants)) / min(v["conversion_rate"] for v in variants) * 100, 2),
+            "recommendation": "Implement winning variant" if winning_variant["statistical_significance"] else "Continue testing"
+        }
+    
+    # Behavioral analysis
+    behavior_patterns = {
+        "optimal_send_times": {
+            "email": ["Tuesday 10:00 AM", "Wednesday 2:00 PM", "Thursday 11:00 AM"],
+            "sms": ["Tuesday 1:00 PM", "Wednesday 3:00 PM", "Friday 10:00 AM"]
+        },
+        "content_preferences": {
+            "most_engaging_subjects": [
+                "Personalized property recommendations",
+                "Market insights and trends",
+                "Success stories and testimonials"
+            ],
+            "least_engaging_subjects": [
+                "Generic promotional content",
+                "Overly sales-focused messaging",
+                "Technical jargon-heavy content"
+            ]
+        },
+        "engagement_triggers": [
+            "Personalized property recommendations",
+            "Urgent market opportunities",
+            "Exclusive access to new listings",
+            "Local market insights"
+        ]
+    }
+    
+    # Conversion funnel analysis
+    funnel_analysis = {
+        "awareness_to_interest": {
+            "conversion_rate": 0.35,
+            "bottlenecks": ["Low email open rates", "Generic content"],
+            "optimization_opportunities": ["Personalized subject lines", "Segmented content"]
+        },
+        "interest_to_consideration": {
+            "conversion_rate": 0.22,
+            "bottlenecks": ["Lack of relevant content", "Poor timing"],
+            "optimization_opportunities": ["Behavioral triggers", "Dynamic content"]
+        },
+        "consideration_to_intent": {
+            "conversion_rate": 0.18,
+            "bottlenecks": ["Weak call-to-action", "Complex forms"],
+            "optimization_opportunities": ["Simplified CTAs", "Progressive profiling"]
+        },
+        "intent_to_action": {
+            "conversion_rate": 0.12,
+            "bottlenecks": ["Friction in booking process", "Lack of urgency"],
+            "optimization_opportunities": ["Streamlined booking", "Scarcity tactics"]
+        }
+    }
+    
+    # Generate optimization recommendations
+    optimization_recommendations = []
+    
+    for goal, results in test_results.items():
+        if results["winning_variant"]["statistical_significance"]:
+            optimization_recommendations.append({
+                "goal": goal,
+                "action": "Implement winning variant",
+                "expected_improvement": f"{results['improvement_percentage']}%",
+                "priority": "High" if results["improvement_percentage"] > 20 else "Medium"
+            })
+    
+    # Add behavioral recommendations
+    optimization_recommendations.extend([
+        {
+            "goal": "Email Engagement",
+            "action": "Optimize send times based on behavioral data",
+            "expected_improvement": "15-25%",
+            "priority": "High"
+        },
+        {
+            "goal": "Content Personalization",
+            "action": "Implement dynamic content based on lead preferences",
+            "expected_improvement": "20-30%",
+            "priority": "High"
+        },
+        {
+            "goal": "Conversion Funnel",
+            "action": "Address bottlenecks in consideration stage",
+            "expected_improvement": "10-15%",
+            "priority": "Medium"
+        }
+    ])
+    
+    return {
+        "test_info": {
+            "test_duration_days": test_duration,
+            "conversion_goals": conversion_goals,
+            "test_variants": test_variants,
+            "test_date": datetime.now().isoformat()
+        },
+        "ab_test_results": test_results,
+        "behavioral_analysis": behavior_patterns,
+        "funnel_analysis": funnel_analysis,
+        "optimization_recommendations": optimization_recommendations,
+        "implementation_plan": {
+            "immediate_actions": [rec for rec in optimization_recommendations if rec["priority"] == "High"],
+            "medium_term_actions": [rec for rec in optimization_recommendations if rec["priority"] == "Medium"],
+            "testing_schedule": "Continue A/B testing on monthly basis",
+            "monitoring_metrics": conversion_goals
+        },
+        "expected_impact": {
+            "overall_conversion_improvement": "25-40%",
+            "engagement_increase": "30-50%",
+            "cost_per_conversion_reduction": "20-35%"
+        }
+    }
+
+
+@tool(
+    name="lead_behavior_analyzer",
+    description="Analyze lead behavior patterns and engagement metrics to optimize nurturing strategies",
+    show_result=True,
+)
+def lead_behavior_analyzer(
+    lead_data: List[Dict[str, Any]],
+    engagement_data: List[Dict[str, Any]],
+    analysis_period: int = 30,
+) -> Dict[str, Any]:
+    """
+    Analyze lead behavior patterns and engagement metrics to optimize nurturing strategies.
+    
+    Args:
+        lead_data: List of lead information dictionaries
+        engagement_data: List of engagement events and interactions
+        analysis_period: Analysis period in days
+        
+    Returns:
+        Dictionary containing behavior analysis and optimization insights
+    """
+    # Simulate behavior analysis
+    total_leads = len(lead_data)
+    total_engagements = len(engagement_data)
+    
+    # Engagement patterns
+    engagement_patterns = {
+        "email_engagement": {
+            "open_rate": np.random.uniform(0.15, 0.35),
+            "click_rate": np.random.uniform(0.03, 0.08),
+            "reply_rate": np.random.uniform(0.02, 0.06),
+            "unsubscribe_rate": np.random.uniform(0.001, 0.005)
+        },
+        "website_behavior": {
+            "page_views_per_session": np.random.uniform(2.5, 6.0),
+            "average_session_duration": np.random.uniform(120, 300),  # seconds
+            "bounce_rate": np.random.uniform(0.35, 0.65),
+            "return_visitor_rate": np.random.uniform(0.15, 0.35)
+        },
+        "content_preferences": {
+            "most_viewed_pages": [
+                "Property Listings",
+                "Market Reports",
+                "Buyer's Guide",
+                "Neighborhood Information",
+                "Mortgage Calculator"
+            ],
+            "least_viewed_pages": [
+                "About Us",
+                "Legal Information",
+                "Privacy Policy",
+                "Contact Form",
+                "Blog Archive"
+            ]
+        }
+    }
+    
+    # Lead segmentation based on behavior
+    lead_segments = {
+        "hot_leads": {
+            "criteria": ["high_email_engagement", "multiple_website_visits", "form_submissions"],
+            "count": int(total_leads * 0.15),
+            "characteristics": ["Quick response time", "High engagement", "Clear intent"],
+            "recommended_action": "Immediate personal outreach"
+        },
+        "warm_leads": {
+            "criteria": ["moderate_email_engagement", "some_website_activity", "downloaded_content"],
+            "count": int(total_leads * 0.35),
+            "characteristics": ["Regular engagement", "Information seeking", "Consideration phase"],
+            "recommended_action": "Nurturing campaigns with educational content"
+        },
+        "cold_leads": {
+            "criteria": ["low_email_engagement", "minimal_website_activity", "no_recent_interaction"],
+            "count": int(total_leads * 0.50),
+            "characteristics": ["Low engagement", "Long consideration cycle", "Price sensitive"],
+            "recommended_action": "Re-engagement campaigns and value-focused content"
+        }
+    }
+    
+    # Behavioral triggers and patterns
+    behavioral_triggers = {
+        "engagement_triggers": [
+            {
+                "trigger": "Property search activity",
+                "frequency": "High",
+                "action": "Send personalized property recommendations",
+                "effectiveness": 0.75
+            },
+            {
+                "trigger": "Email link clicks",
+                "frequency": "Medium",
+                "action": "Follow up with related content",
+                "effectiveness": 0.65
+            },
+            {
+                "trigger": "Website form abandonment",
+                "frequency": "Medium",
+                "action": "Send reminder with incentive",
+                "effectiveness": 0.55
+            },
+            {
+                "trigger": "Multiple property views",
+                "frequency": "High",
+                "action": "Schedule showing or consultation",
+                "effectiveness": 0.80
+            }
+        ],
+        "disengagement_signals": [
+            {
+                "signal": "Email unopened for 7+ days",
+                "frequency": "High",
+                "action": "Switch to different communication channel",
+                "priority": "High"
+            },
+            {
+                "signal": "Website visit without engagement",
+                "frequency": "Medium",
+                "action": "Retarget with different content",
+                "priority": "Medium"
+            },
+            {
+                "signal": "No response to multiple touchpoints",
+                "frequency": "Low",
+                "action": "Pause campaigns and re-evaluate",
+                "priority": "Low"
+            }
+        ]
+    }
+    
+    # Optimal engagement timing
+    optimal_timing = {
+        "email_send_times": {
+            "best_days": ["Tuesday", "Wednesday", "Thursday"],
+            "best_hours": ["10:00-11:00 AM", "2:00-3:00 PM"],
+            "worst_days": ["Monday", "Friday"],
+            "worst_hours": ["Early morning", "Late evening"]
+        },
+        "phone_call_times": {
+            "best_days": ["Tuesday", "Wednesday", "Thursday"],
+            "best_hours": ["10:00-11:00 AM", "2:00-4:00 PM"],
+            "response_rate": 0.25
+        },
+        "social_media_engagement": {
+            "best_platforms": ["Facebook", "LinkedIn"],
+            "best_times": ["12:00-1:00 PM", "5:00-6:00 PM"],
+            "engagement_rate": 0.12
+        }
+    }
+    
+    # Personalization insights
+    personalization_insights = {
+        "content_personalization": {
+            "high_impact_factors": [
+                "Property type preferences",
+                "Location interests",
+                "Budget range",
+                "Timeline urgency"
+            ],
+            "personalization_effectiveness": 0.45
+        },
+        "communication_preferences": {
+            "preferred_channels": {
+                "email": 0.60,
+                "phone": 0.25,
+                "sms": 0.10,
+                "social_media": 0.05
+            },
+            "frequency_preferences": {
+                "weekly": 0.40,
+                "bi-weekly": 0.35,
+                "monthly": 0.20,
+                "as_needed": 0.05
+            }
+        }
+    }
+    
+    # Generate actionable recommendations
+    recommendations = [
+        {
+            "category": "Engagement Optimization",
+            "recommendation": "Implement behavioral triggers for property search activity",
+            "expected_impact": "25% increase in engagement",
+            "implementation_effort": "Medium",
+            "priority": "High"
+        },
+        {
+            "category": "Content Strategy",
+            "recommendation": "Create personalized property recommendation emails",
+            "expected_impact": "30% increase in click-through rates",
+            "implementation_effort": "High",
+            "priority": "High"
+        },
+        {
+            "category": "Timing Optimization",
+            "recommendation": "Adjust email send times to Tuesday-Thursday 10-11 AM",
+            "expected_impact": "15% increase in open rates",
+            "implementation_effort": "Low",
+            "priority": "Medium"
+        },
+        {
+            "category": "Re-engagement",
+            "recommendation": "Launch re-engagement campaign for cold leads",
+            "expected_impact": "20% reactivation rate",
+            "implementation_effort": "Medium",
+            "priority": "Medium"
+        }
+    ]
+    
+    return {
+        "analysis_info": {
+            "analysis_period_days": analysis_period,
+            "total_leads_analyzed": total_leads,
+            "total_engagements": total_engagements,
+            "analysis_date": datetime.now().isoformat()
+        },
+        "engagement_patterns": engagement_patterns,
+        "lead_segmentation": lead_segments,
+        "behavioral_triggers": behavioral_triggers,
+        "optimal_timing": optimal_timing,
+        "personalization_insights": personalization_insights,
+        "actionable_recommendations": recommendations,
+        "implementation_roadmap": {
+            "immediate_actions": [rec for rec in recommendations if rec["priority"] == "High"],
+            "short_term_actions": [rec for rec in recommendations if rec["priority"] == "Medium"],
+            "long_term_actions": [rec for rec in recommendations if rec["priority"] == "Low"]
+        },
+        "success_metrics": {
+            "engagement_improvement_target": "25-40%",
+            "conversion_rate_target": "15-25%",
+            "lead_quality_improvement": "20-30%"
+        }
+    }

@@ -1,0 +1,105 @@
+MARKETING & LISTINGS TEST DATA
+==============================
+
+Property Listing Information:
+- MLS #: 12345678
+- Property: 456 Sunset Boulevard, Luxury Heights
+- Type: Luxury Single Family Home
+- Price: $1,250,000
+- Bedrooms: 5
+- Bathrooms: 4.5
+- Square Footage: 4,200 sq ft
+- Lot Size: 0.75 acres
+- Year Built: 2020
+- Status: Active
+
+Marketing Strategy:
+- Target Market: Luxury buyers, executives, empty nesters
+- Price Range: $1M - $1.5M
+- Key Features: Chef's kitchen, master suite, pool, wine cellar
+- Unique Selling Points: Smart home technology, energy efficient, gated community
+
+Listing Description:
+"Stunning luxury home in prestigious Luxury Heights. This 4,200 sq ft masterpiece features 5 bedrooms, 4.5 bathrooms, and exceptional finishes throughout. The gourmet kitchen boasts custom cabinetry, quartz countertops, and professional-grade appliances. The master suite includes a spa-like bathroom and walk-in closet. Entertain in the great room with vaulted ceilings and floor-to-ceiling windows overlooking the resort-style pool and outdoor kitchen. Additional features include a wine cellar, home office, and smart home automation. Located in a gated community with 24/7 security."
+
+Marketing Materials:
+- Professional photography: 25 high-resolution images
+- Virtual tour: 360-degree walkthrough
+- Drone footage: Aerial views of property and neighborhood
+- Video tour: 3-minute property showcase
+- Floor plans: Detailed architectural drawings
+- Neighborhood guide: Local amenities and attractions
+
+Digital Marketing Campaign:
+- Social Media: Instagram, Facebook, LinkedIn
+- Real Estate Portals: Zillow, Realtor.com, MLS
+- Google Ads: Targeted keywords, location-based
+- Email Marketing: Luxury buyer database
+- Website: Dedicated property page
+
+Content Calendar:
+Week 1: Property launch, social media teasers
+Week 2: Virtual tour release, influencer partnerships
+Week 3: Open house promotion, neighborhood features
+Week 4: Price optimization, market positioning
+
+SEO Optimization:
+- Primary Keywords: luxury home, executive residence, gated community
+- Secondary Keywords: chef's kitchen, master suite, pool home
+- Local SEO: Luxury Heights, Metro City, executive homes
+- Meta Description: "Luxury 5BR/4.5BA home in gated community with pool, chef's kitchen, and smart home features. $1.25M"
+
+Social Media Content:
+- Instagram: Lifestyle photos, behind-the-scenes, neighborhood features
+- Facebook: Virtual tours, market updates, client testimonials
+- LinkedIn: Executive-focused content, investment opportunities
+- YouTube: Property walkthrough, neighborhood tour, market analysis
+
+Advertising Budget:
+- Google Ads: $2,500/month
+- Facebook/Instagram: $1,800/month
+- Real Estate Portals: $1,200/month
+- Print Advertising: $800/month
+- Total Monthly Budget: $6,300
+
+Brand Management:
+- Logo consistency: Verified across all platforms
+- Color scheme: Navy blue, gold, white
+- Font: Modern, professional
+- Voice: Sophisticated, trustworthy, knowledgeable
+- Messaging: Luxury, exclusivity, investment value
+
+Online Reputation:
+- Google Reviews: 4.8/5 stars (47 reviews)
+- Zillow Reviews: 4.9/5 stars (23 reviews)
+- Facebook Rating: 4.7/5 stars (156 reviews)
+- Response Rate: 98% within 2 hours
+- Response Quality: 4.6/5 stars
+
+Marketing Analytics:
+- Website Traffic: 2,340 unique visitors/month
+- Social Media Reach: 15,600 followers
+- Email Subscribers: 3,200 active subscribers
+- Lead Generation: 45 qualified leads/month
+- Conversion Rate: 12.5%
+
+Competitive Analysis:
+- Similar Properties: 8 active listings
+- Price Range: $1.1M - $1.4M
+- Average Days on Market: 45 days
+- Our Competitive Advantage: Smart home features, newer construction, better location
+
+Marketing Performance:
+- Click-through Rate: 3.2%
+- Engagement Rate: 4.8%
+- Lead Quality Score: 8.5/10
+- Cost per Lead: $140
+- Return on Investment: 340%
+
+Next Steps:
+- Schedule professional photo shoot
+- Create virtual tour content
+- Launch social media campaign
+- Set up Google Ads account
+- Prepare open house materials
+- Monitor and optimize performance

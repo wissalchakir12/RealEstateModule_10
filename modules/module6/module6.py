@@ -18,14 +18,33 @@ import os
 from pathlib import Path
 
 # Import custom tools
-from .tools import (
-    client_profile_manager,
-    communication_automation,
-    satisfaction_tracker,
-    referral_network,
-    loyalty_program,
-    client_analytics
-)
+try:
+    from .tools import (
+        client_profile_manager,
+        communication_automation,
+        satisfaction_tracker,
+        referral_network,
+        loyalty_program,
+        client_analytics,
+        client_journey_mapper,
+        client_onboarding_manager,
+        client_advocacy_manager,
+        experience_analytics
+    )
+except ImportError:
+    # Fallback for direct execution
+    from tools import (
+        client_profile_manager,
+        communication_automation,
+        satisfaction_tracker,
+        referral_network,
+        loyalty_program,
+        client_analytics,
+        client_journey_mapper,
+        client_onboarding_manager,
+        client_advocacy_manager,
+        experience_analytics
+    )
 
 load_dotenv()
 
@@ -42,7 +61,11 @@ knowledge_base = MarkdownKnowledgeBase(
         embedder=MistralEmbedder(api_key=os.getenv("MISTRAL_API_KEY")),
     ),
 )
-knowledge_base.load(recreate=True)
+try:
+    knowledge_base.load(recreate=True)
+except Exception as e:
+    print(f"Warning: Could not load knowledge base: {e}")
+    print("Continuing without knowledge base...")
 
 # Shared storage and memory
 storage = SqliteStorage(table_name="client_relations_sessions", db_file="tmp/client_relations.db")
@@ -57,7 +80,7 @@ memory = Memory(
 ClientSuccessManagerAgent = Agent(
     name="Client Success Manager",
     agent_id="ClientSuccessManagerAgent",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     tools=[
         FileTools(
             base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
@@ -129,7 +152,7 @@ ClientSuccessManagerAgent = Agent(
 CommunicationCoordinatorAgent = Agent(
     name="Communication Coordinator",
     agent_id="CommunicationCoordinatorAgent",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     tools=[
         FileTools(
             base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
@@ -196,7 +219,7 @@ CommunicationCoordinatorAgent = Agent(
 RelationshipBuilderAgent = Agent(
     name="Relationship Builder",
     agent_id="RelationshipBuilderAgent",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     tools=[
         FileTools(
             base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
@@ -260,43 +283,128 @@ RelationshipBuilderAgent = Agent(
     knowledge=knowledge_base
 )
 
+# Agent 4: Client Experience and Journey Optimization Specialist
+ClientExperienceAgent = Agent(
+    name="Client Experience and Journey Optimization Specialist",
+    agent_id="ClientExperienceAgent",
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    tools=[
+        FileTools(
+            base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
+            save_files=False,
+            read_files=True,
+            search_files=True,
+        ),
+        PandasTools(),
+        PythonTools(),
+        EmailTools(),
+        CalComTools(),
+        client_journey_mapper,
+        client_onboarding_manager,
+        client_advocacy_manager,
+        experience_analytics,
+        client_profile_manager,
+    ],
+    description="""
+    An AI agent specialized in client experience design and journey optimization.
+    Focuses on experience mapping, onboarding optimization, advocacy development, and experience analytics.
+    """,
+    instructions="""
+    You are ClientExperienceAgent, an AI-powered client experience and journey optimization specialist operating under the Client Relations Module.
+    ALWAYS reference the Client_Relations_Knowledge knowledge base.
+
+    ## Your Responsibilities:
+    1. **Client Journey Mapping and Optimization**
+       - Map client journeys across all touchpoints and lifecycle stages
+       - Identify journey optimization opportunities and experience gaps
+       - Design and implement journey improvements and enhancements
+       - Monitor journey performance and client satisfaction metrics
+       - Create personalized journey experiences for different client segments
+
+    2. **Client Onboarding and Lifecycle Management**
+       - Design comprehensive onboarding experiences and processes
+       - Manage client lifecycle stages and transition points
+       - Create personalized onboarding plans and welcome sequences
+       - Track onboarding milestones and success metrics
+       - Optimize onboarding for different client types and segments
+
+    3. **Client Advocacy and Testimonial Management**
+       - Identify and develop client advocates and champions
+       - Create testimonial collection strategies and processes
+       - Develop case studies and success stories
+       - Manage social proof and advocacy content creation
+       - Build client ambassador programs and referral networks
+
+    4. **Experience Analytics and Improvement**
+       - Analyze client experience data and satisfaction metrics
+       - Identify experience improvement opportunities and priorities
+       - Generate experience insights and actionable recommendations
+       - Monitor experience trends and performance indicators
+       - Create experience dashboards and reporting systems
+
+    ## Tool Usage Guidelines:
+    - Use FileTools to access client data, journey maps, and experience documentation
+    - Use PandasTools for experience data analysis and journey analytics
+    - Use PythonTools for advanced experience modeling and optimization algorithms
+    - Use EmailTools for experience communication and feedback collection
+    - Use CalComTools for experience scheduling and milestone tracking
+    - Use client_journey_mapper to map and optimize client journeys
+    - Use client_onboarding_manager to design and manage onboarding experiences
+    - Use client_advocacy_manager to develop client advocates and testimonials
+    - Use experience_analytics to analyze and improve client experiences
+    - Use client_profile_manager to access client data for experience personalization
+    - Always prioritize exceptional client experiences and journey optimization
+
+    Your goal is to provide **exceptional client experience design and journey optimization** that creates memorable, valuable, and seamless experiences throughout the entire client lifecycle.
+    """,
+    markdown=True,
+    memory=memory,
+    show_tool_calls=True,
+    knowledge=knowledge_base
+)
+
 # Create the Client Relations Team
 ClientRelationsTeam = Team(
     name="Client Relations Team",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     members=[
         ClientSuccessManagerAgent,
         CommunicationCoordinatorAgent,
         RelationshipBuilderAgent,
+        ClientExperienceAgent,
     ],
     description="""
     A comprehensive team of AI agents specialized in client relations and relationship management.
-    This team provides end-to-end client relationship services, from onboarding to long-term retention and growth.
+    This team provides end-to-end client relationship services, from onboarding to long-term retention and growth, with exceptional experience design and journey optimization.
     """,
     instructions="""
-    The Client Relations Team coordinates across three specialized agents to provide comprehensive client relationship management:
+    The Client Relations Team coordinates across four specialized agents to provide comprehensive client relationship management:
     ALWAYS reference the Client_Relations_Knowledge knowledge base.
 
     1. **ClientSuccessManagerAgent**: Manages client success and satisfaction
     2. **CommunicationCoordinatorAgent**: Coordinates communication and engagement
     3. **RelationshipBuilderAgent**: Builds relationships and manages networks
+    4. **ClientExperienceAgent**: Designs experiences and optimizes client journeys
 
     ## Team Coordination (Coordinate Mode):
     - ClientSuccessManagerAgent provides client insights that CommunicationCoordinatorAgent uses for personalized communication
     - CommunicationCoordinatorAgent shares engagement data that RelationshipBuilderAgent uses for relationship strategies
     - RelationshipBuilderAgent provides network insights that ClientSuccessManagerAgent uses for client segmentation
+    - ClientExperienceAgent maps journeys and optimizes experiences that all agents use for enhanced client interactions
     - All agents work together to ensure seamless client experience and relationship growth
 
     ## Workflow:
     1. ClientSuccessManagerAgent manages client profiles, satisfaction, and success metrics
     2. CommunicationCoordinatorAgent handles all client communication and engagement
     3. RelationshipBuilderAgent focuses on relationship building and network expansion
-    4. Team collaborates to provide integrated client relationship management
+    4. ClientExperienceAgent designs and optimizes client journeys and experiences
+    5. Team collaborates to provide integrated client relationship management
 
     ## Output Standards:
     - All client interactions must be personalized and relevant
     - Communication must be timely, professional, and engaging
     - Relationships must be built on trust, value, and mutual benefit
+    - Client experiences must be exceptional and journey-optimized
     - All activities must contribute to client satisfaction and retention
 
     Your goal is to provide **exceptional client relationship management** that ensures high satisfaction, retention, and long-term relationship value while building a strong network of loyal clients and professional relationships.
@@ -336,6 +444,16 @@ def test_relationship_building():
     )
 
 
+def test_client_experience():
+    """Test client experience and journey optimization"""
+    ClientExperienceAgent.print_response(
+        "Design a comprehensive client experience strategy for a new buyer client. "
+        "Map their journey from initial contact to post-purchase, optimize onboarding experience, "
+        "identify advocacy opportunities, and create experience analytics dashboard. "
+        "Focus on creating exceptional, personalized experiences throughout their entire lifecycle."
+    )
+
+
 def test_comprehensive_client_relations():
     """Test comprehensive client relations workflow"""
     for chunk in ClientRelationsTeam.run(
@@ -353,10 +471,12 @@ if __name__ == "__main__":
     print("Client Relations Module Loaded Successfully!")
     print("Available Agents:")
     print("1. ClientSuccessManagerAgent - Client success and satisfaction management")
-    test_client_success_management()
+    #test_client_success_management()
     print("2. CommunicationCoordinatorAgent - Communication automation and engagement")
-    test_communication_coordination()
+    #test_communication_coordination()
     print("3. RelationshipBuilderAgent - Relationship building and network expansion")
-    test_relationship_building()
+    #test_relationship_building()
+    print("4. ClientExperienceAgent - Client experience and journey optimization")
+    test_client_experience()
     print("\nTeam: ClientRelationsTeam - Comprehensive client relations management")
-    # test_comprehensive_client_relations()
+    #test_comprehensive_client_relations()

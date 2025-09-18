@@ -863,3 +863,491 @@ def showing_optimizer(
         },
         "created_date": datetime.now().isoformat()
     }
+
+
+@tool(
+    name="brand_consistency_monitor",
+    description="Monitor and ensure brand consistency across all marketing channels and touchpoints",
+    show_result=True,
+)
+def brand_consistency_monitor(
+    brand_guidelines: Dict[str, Any],
+    content_samples: List[Dict[str, Any]],
+    channels: List[str] = ["website", "social_media", "email", "print"],
+    compliance_threshold: float = 0.85,
+) -> Dict[str, Any]:
+    """
+    Monitor and ensure brand consistency across all marketing channels and touchpoints.
+    
+    Args:
+        brand_guidelines: Brand guidelines including colors, fonts, tone, messaging
+        content_samples: List of content samples to analyze
+        channels: List of marketing channels to monitor
+        compliance_threshold: Minimum compliance score threshold (0.0-1.0)
+        
+    Returns:
+        Dictionary containing brand consistency analysis and recommendations
+    """
+    # Brand guideline elements
+    brand_elements = {
+        "colors": brand_guidelines.get("colors", ["#1E40AF", "#3B82F6", "#60A5FA"]),
+        "fonts": brand_guidelines.get("fonts", ["Arial", "Helvetica", "Times New Roman"]),
+        "tone": brand_guidelines.get("tone", "professional, friendly, trustworthy"),
+        "messaging": brand_guidelines.get("messaging", ["expertise", "local knowledge", "client success"]),
+        "logo_usage": brand_guidelines.get("logo_usage", "top-left, minimum size 100px"),
+        "tagline": brand_guidelines.get("tagline", "Your Trusted Real Estate Partner")
+    }
+    
+    # Analyze content samples for brand compliance
+    compliance_analysis = {}
+    total_samples = len(content_samples)
+    
+    for i, sample in enumerate(content_samples):
+        sample_id = sample.get("id", f"sample_{i+1}")
+        channel = sample.get("channel", "unknown")
+        content = sample.get("content", "")
+        
+        # Check various brand compliance factors
+        compliance_score = 0.0
+        compliance_factors = {}
+        
+        # Check tone compliance (simplified analysis)
+        tone_keywords = brand_elements["tone"].split(", ")
+        tone_matches = sum(1 for keyword in tone_keywords if keyword.lower() in content.lower())
+        tone_score = min(1.0, tone_matches / len(tone_keywords))
+        compliance_factors["tone"] = tone_score
+        
+        # Check messaging compliance
+        messaging_keywords = brand_elements["messaging"]
+        messaging_matches = sum(1 for keyword in messaging_keywords if keyword.lower() in content.lower())
+        messaging_score = min(1.0, messaging_matches / len(messaging_keywords))
+        compliance_factors["messaging"] = messaging_score
+        
+        # Check for brand tagline presence
+        tagline_score = 1.0 if brand_elements["tagline"].lower() in content.lower() else 0.0
+        compliance_factors["tagline"] = tagline_score
+        
+        # Check content length appropriateness
+        content_length = len(content)
+        if 100 <= content_length <= 500:
+            length_score = 1.0
+        elif 50 <= content_length <= 1000:
+            length_score = 0.8
+        else:
+            length_score = 0.5
+        compliance_factors["length"] = length_score
+        
+        # Calculate overall compliance score
+        compliance_score = np.mean(list(compliance_factors.values()))
+        
+        compliance_analysis[sample_id] = {
+            "channel": channel,
+            "compliance_score": round(compliance_score, 3),
+            "compliance_factors": compliance_factors,
+            "status": "compliant" if compliance_score >= compliance_threshold else "needs_improvement",
+            "recommendations": []
+        }
+        
+        # Generate recommendations for non-compliant content
+        if compliance_score < compliance_threshold:
+            if compliance_factors["tone"] < 0.7:
+                compliance_analysis[sample_id]["recommendations"].append("Improve tone alignment with brand guidelines")
+            if compliance_factors["messaging"] < 0.7:
+                compliance_analysis[sample_id]["recommendations"].append("Include more brand messaging elements")
+            if compliance_factors["tagline"] < 0.5:
+                compliance_analysis[sample_id]["recommendations"].append("Consider including brand tagline")
+            if compliance_factors["length"] < 0.7:
+                compliance_analysis[sample_id]["recommendations"].append("Adjust content length for optimal engagement")
+    
+    # Calculate overall brand consistency metrics
+    all_scores = [analysis["compliance_score"] for analysis in compliance_analysis.values()]
+    overall_compliance = np.mean(all_scores) if all_scores else 0.0
+    
+    # Channel-specific analysis
+    channel_analysis = {}
+    for channel in channels:
+        channel_samples = [analysis for analysis in compliance_analysis.values() if analysis["channel"] == channel]
+        if channel_samples:
+            channel_scores = [sample["compliance_score"] for sample in channel_samples]
+            channel_analysis[channel] = {
+                "average_compliance": round(np.mean(channel_scores), 3),
+                "sample_count": len(channel_samples),
+                "status": "compliant" if np.mean(channel_scores) >= compliance_threshold else "needs_improvement"
+            }
+    
+    # Generate brand consistency recommendations
+    recommendations = []
+    
+    if overall_compliance < compliance_threshold:
+        recommendations.append("Overall brand consistency needs improvement - review brand guidelines")
+    
+    low_performing_channels = [channel for channel, data in channel_analysis.items() if data["average_compliance"] < compliance_threshold]
+    if low_performing_channels:
+        recommendations.append(f"Focus on improving brand consistency in: {', '.join(low_performing_channels)}")
+    
+    if overall_compliance > 0.9:
+        recommendations.append("Excellent brand consistency - maintain current standards")
+    
+    return {
+        "brand_guidelines": brand_elements,
+        "analysis_summary": {
+            "total_samples_analyzed": total_samples,
+            "overall_compliance_score": round(overall_compliance, 3),
+            "compliance_threshold": compliance_threshold,
+            "overall_status": "compliant" if overall_compliance >= compliance_threshold else "needs_improvement"
+        },
+        "channel_analysis": channel_analysis,
+        "detailed_analysis": compliance_analysis,
+        "recommendations": recommendations,
+        "brand_consistency_score": round(overall_compliance * 100, 1),
+        "improvement_areas": [
+            "Tone alignment",
+            "Messaging consistency", 
+            "Visual brand elements",
+            "Content length optimization"
+        ],
+        "analysis_date": datetime.now().isoformat()
+    }
+
+
+@tool(
+    name="reputation_monitor",
+    description="Monitor online reputation and brand mentions across platforms",
+    show_result=True,
+)
+def reputation_monitor(
+    brand_name: str,
+    monitoring_keywords: List[str],
+    platforms: List[str] = ["google", "facebook", "yelp", "zillow", "realtor"],
+    time_period: int = 30,
+) -> Dict[str, Any]:
+    """
+    Monitor online reputation and brand mentions across platforms.
+    
+    Args:
+        brand_name: Name of the brand/company to monitor
+        monitoring_keywords: List of keywords to monitor for mentions
+        platforms: List of platforms to monitor
+        time_period: Time period in days for monitoring
+        
+    Returns:
+        Dictionary containing reputation monitoring results and insights
+    """
+    # Simulate reputation monitoring results
+    total_mentions = np.random.randint(50, 200)
+    positive_mentions = int(total_mentions * np.random.uniform(0.6, 0.8))
+    negative_mentions = int(total_mentions * np.random.uniform(0.05, 0.15))
+    neutral_mentions = total_mentions - positive_mentions - negative_mentions
+    
+    # Calculate sentiment scores
+    sentiment_score = (positive_mentions - negative_mentions) / total_mentions if total_mentions > 0 else 0
+    positive_percentage = (positive_mentions / total_mentions * 100) if total_mentions > 0 else 0
+    negative_percentage = (negative_mentions / total_mentions * 100) if total_mentions > 0 else 0
+    
+    # Platform-specific analysis
+    platform_analysis = {}
+    for platform in platforms:
+        platform_mentions = np.random.randint(5, 30)
+        platform_sentiment = np.random.uniform(-0.3, 0.8)
+        
+        platform_analysis[platform] = {
+            "total_mentions": platform_mentions,
+            "sentiment_score": round(platform_sentiment, 3),
+            "sentiment_status": "positive" if platform_sentiment > 0.2 else "neutral" if platform_sentiment > -0.2 else "negative",
+            "key_mentions": [
+                f"Great service from {brand_name}",
+                f"Professional and knowledgeable team",
+                f"Helped us find our dream home"
+            ][:np.random.randint(1, 4)]
+        }
+    
+    # Generate sample mentions
+    sample_mentions = {
+        "positive": [
+            f"Excellent experience with {brand_name}! They made our home buying process smooth and stress-free.",
+            f"Highly recommend {brand_name} for their professionalism and local market knowledge.",
+            f"Outstanding service from {brand_name}. They went above and beyond to help us sell our home quickly."
+        ],
+        "negative": [
+            f"Had some communication issues with {brand_name} during our transaction.",
+            f"Response time from {brand_name} could be improved.",
+            f"Mixed experience with {brand_name} - some aspects were good, others not so much."
+        ],
+        "neutral": [
+            f"Working with {brand_name} on our property transaction.",
+            f"Contacted {brand_name} for information about local market conditions.",
+            f"Considering {brand_name} for our real estate needs."
+        ]
+    }
+    
+    # Reputation trends (simulated)
+    reputation_trends = {
+        "sentiment_trend": "improving" if sentiment_score > 0.3 else "stable" if sentiment_score > -0.1 else "declining",
+        "mention_volume_trend": "increasing",
+        "response_rate": round(np.random.uniform(0.7, 0.95), 2),
+        "average_response_time": f"{np.random.randint(2, 8)} hours"
+    }
+    
+    # Generate reputation insights
+    insights = []
+    
+    if sentiment_score > 0.5:
+        insights.append("Strong positive sentiment indicates excellent brand reputation")
+    elif sentiment_score < -0.2:
+        insights.append("Negative sentiment requires immediate attention and reputation management")
+    else:
+        insights.append("Neutral to positive sentiment with room for improvement")
+    
+    if positive_percentage > 70:
+        insights.append("High percentage of positive mentions shows strong customer satisfaction")
+    elif negative_percentage > 20:
+        insights.append("High percentage of negative mentions requires reputation recovery strategy")
+    
+    # Generate recommendations
+    recommendations = []
+    
+    if sentiment_score < 0.2:
+        recommendations.append("Implement reputation recovery strategy to address negative feedback")
+        recommendations.append("Increase proactive customer service and follow-up")
+    
+    if reputation_trends["response_rate"] < 0.8:
+        recommendations.append("Improve response rate to customer mentions and reviews")
+    
+    if negative_percentage > 15:
+        recommendations.append("Develop crisis communication plan for reputation management")
+    
+    recommendations.extend([
+        "Continue monitoring reputation across all platforms",
+        "Engage with positive mentions to strengthen brand advocacy",
+        "Address negative feedback promptly and professionally"
+    ])
+    
+    # Reputation score calculation
+    reputation_score = max(0, min(100, (sentiment_score + 1) * 50))  # Convert -1 to 1 scale to 0-100
+    
+    return {
+        "monitoring_summary": {
+            "brand_name": brand_name,
+            "monitoring_period_days": time_period,
+            "total_mentions": total_mentions,
+            "sentiment_score": round(sentiment_score, 3),
+            "reputation_score": round(reputation_score, 1)
+        },
+        "mention_breakdown": {
+            "positive_mentions": positive_mentions,
+            "negative_mentions": negative_mentions,
+            "neutral_mentions": neutral_mentions,
+            "positive_percentage": round(positive_percentage, 1),
+            "negative_percentage": round(negative_percentage, 1)
+        },
+        "platform_analysis": platform_analysis,
+        "sample_mentions": sample_mentions,
+        "reputation_trends": reputation_trends,
+        "insights": insights,
+        "recommendations": recommendations,
+        "monitoring_keywords": monitoring_keywords,
+        "platforms_monitored": platforms,
+        "analysis_date": datetime.now().isoformat()
+    }
+
+
+@tool(
+    name="social_media_engagement",
+    description="Manage social media engagement and community building strategies",
+    show_result=True,
+)
+def social_media_engagement(
+    social_platforms: List[str],
+    engagement_goals: Dict[str, Any],
+    content_calendar: List[Dict[str, Any]],
+    target_audience: Dict[str, Any],
+) -> Dict[str, Any]:
+    """
+    Manage social media engagement and community building strategies.
+    
+    Args:
+        social_platforms: List of social media platforms to manage
+        engagement_goals: Goals for engagement (followers, likes, shares, comments)
+        content_calendar: Planned content calendar with posts and timing
+        target_audience: Target audience demographics and interests
+        
+    Returns:
+        Dictionary containing social media engagement strategy and recommendations
+    """
+    # Platform-specific strategies
+    platform_strategies = {
+        "facebook": {
+            "content_types": ["property_posts", "market_updates", "client_testimonials", "community_events"],
+            "posting_frequency": "daily",
+            "optimal_times": ["9:00 AM", "1:00 PM", "3:00 PM"],
+            "engagement_tactics": ["live_videos", "polls", "community_spotlights"]
+        },
+        "instagram": {
+            "content_types": ["property_photos", "stories", "reels", "behind_scenes"],
+            "posting_frequency": "daily",
+            "optimal_times": ["11:00 AM", "2:00 PM", "5:00 PM"],
+            "engagement_tactics": ["story_polls", "igtv", "user_generated_content"]
+        },
+        "linkedin": {
+            "content_types": ["market_insights", "professional_achievements", "industry_news", "thought_leadership"],
+            "posting_frequency": "3x_weekly",
+            "optimal_times": ["8:00 AM", "12:00 PM", "5:00 PM"],
+            "engagement_tactics": ["industry_discussions", "professional_networking", "content_sharing"]
+        },
+        "twitter": {
+            "content_types": ["market_updates", "quick_tips", "news_sharing", "client_interactions"],
+            "posting_frequency": "multiple_daily",
+            "optimal_times": ["9:00 AM", "12:00 PM", "3:00 PM", "6:00 PM"],
+            "engagement_tactics": ["trending_topics", "real_time_updates", "direct_interactions"]
+        }
+    }
+    
+    # Generate engagement strategy for each platform
+    platform_engagement = {}
+    for platform in social_platforms:
+        if platform in platform_strategies:
+            strategy = platform_strategies[platform]
+            
+            # Simulate current metrics
+            current_followers = np.random.randint(500, 5000)
+            current_engagement_rate = np.random.uniform(0.02, 0.08)
+            
+            # Calculate engagement targets
+            target_followers = engagement_goals.get("followers", {}).get(platform, current_followers * 1.5)
+            target_engagement_rate = engagement_goals.get("engagement_rate", {}).get(platform, 0.05)
+            
+            platform_engagement[platform] = {
+                "current_metrics": {
+                    "followers": current_followers,
+                    "engagement_rate": round(current_engagement_rate, 3),
+                    "avg_likes_per_post": int(current_followers * current_engagement_rate * 0.6),
+                    "avg_comments_per_post": int(current_followers * current_engagement_rate * 0.2)
+                },
+                "target_metrics": {
+                    "followers": int(target_followers),
+                    "engagement_rate": target_engagement_rate,
+                    "growth_needed": int(target_followers - current_followers)
+                },
+                "content_strategy": strategy,
+                "engagement_tactics": strategy["engagement_tactics"],
+                "posting_schedule": {
+                    "frequency": strategy["posting_frequency"],
+                    "optimal_times": strategy["optimal_times"],
+                    "content_types": strategy["content_types"]
+                }
+            }
+    
+    # Generate content recommendations
+    content_recommendations = []
+    
+    # Property-focused content
+    content_recommendations.extend([
+        {
+            "type": "property_showcase",
+            "platforms": ["facebook", "instagram"],
+            "frequency": "weekly",
+            "description": "Feature new listings with high-quality photos and compelling descriptions"
+        },
+        {
+            "type": "market_insights",
+            "platforms": ["linkedin", "twitter"],
+            "frequency": "bi-weekly", 
+            "description": "Share local market trends and real estate insights"
+        },
+        {
+            "type": "client_testimonials",
+            "platforms": ["facebook", "instagram", "linkedin"],
+            "frequency": "monthly",
+            "description": "Share success stories and client testimonials"
+        },
+        {
+            "type": "behind_scenes",
+            "platforms": ["instagram", "facebook"],
+            "frequency": "weekly",
+            "description": "Show behind-the-scenes content of property showings and transactions"
+        }
+    ])
+    
+    # Community building strategies
+    community_strategies = {
+        "local_community_engagement": [
+            "Share local events and community news",
+            "Highlight local businesses and partnerships",
+            "Participate in community discussions and groups"
+        ],
+        "industry_engagement": [
+            "Engage with real estate industry content and discussions",
+            "Share relevant industry news and insights",
+            "Connect with other real estate professionals"
+        ],
+        "client_engagement": [
+            "Respond promptly to comments and messages",
+            "Ask questions to encourage interaction",
+            "Share user-generated content from clients"
+        ]
+    }
+    
+    # Generate engagement tactics
+    engagement_tactics = {
+        "content_engagement": [
+            "Use compelling visuals and high-quality photos",
+            "Write engaging captions with clear calls-to-action",
+            "Ask questions to encourage comments and discussion",
+            "Use relevant hashtags to increase reach"
+        ],
+        "community_building": [
+            "Create and participate in local real estate groups",
+            "Host live Q&A sessions about real estate topics",
+            "Share valuable tips and insights regularly",
+            "Engage with followers' content and comments"
+        ],
+        "growth_strategies": [
+            "Collaborate with local businesses and influencers",
+            "Run targeted social media advertising campaigns",
+            "Cross-promote content across all platforms",
+            "Encourage client reviews and testimonials"
+        ]
+    }
+    
+    # Performance tracking recommendations
+    performance_tracking = {
+        "key_metrics": [
+            "Follower growth rate",
+            "Engagement rate (likes, comments, shares)",
+            "Reach and impressions",
+            "Click-through rates to website",
+            "Lead generation from social media"
+        ],
+        "tracking_tools": [
+            "Platform native analytics",
+            "Google Analytics for website traffic",
+            "Social media management tools",
+            "Custom tracking for lead attribution"
+        ],
+        "reporting_frequency": "monthly",
+        "optimization_cycle": "quarterly"
+    }
+    
+    return {
+        "engagement_strategy": {
+            "target_audience": target_audience,
+            "engagement_goals": engagement_goals,
+            "monitoring_period": "ongoing"
+        },
+        "platform_engagement": platform_engagement,
+        "content_recommendations": content_recommendations,
+        "community_strategies": community_strategies,
+        "engagement_tactics": engagement_tactics,
+        "performance_tracking": performance_tracking,
+        "content_calendar_optimization": {
+            "suggested_posting_times": "Based on platform-specific optimal times",
+            "content_mix": "60% property content, 20% market insights, 20% community engagement",
+            "seasonal_adjustments": "Adjust content for market seasons and local events"
+        },
+        "success_metrics": {
+            "engagement_rate_target": "5-8%",
+            "follower_growth_target": "10-15% monthly",
+            "lead_generation_target": "5-10 leads per month from social media"
+        },
+        "created_date": datetime.now().isoformat()
+    }

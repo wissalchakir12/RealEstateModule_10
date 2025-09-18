@@ -18,14 +18,31 @@ import os
 from pathlib import Path
 
 # Import custom tools
-from .tools import (
-    contract_generator,
-    compliance_checker,
-    inspector_network,
-    inspection_tracker,
-    lender_integration,
-    closing_checklist
-)
+try:
+    from .tools import (
+        contract_generator,
+        compliance_checker,
+        inspector_network,
+        inspection_tracker,
+        lender_integration,
+        closing_checklist,
+        risk_assessment_analyzer,
+        escrow_coordinator,
+        title_lien_resolver
+    )
+except ImportError:
+    # Fallback for direct execution
+    from tools import (
+        contract_generator,
+        compliance_checker,
+        inspector_network,
+        inspection_tracker,
+        lender_integration,
+        closing_checklist,
+        risk_assessment_analyzer,
+        escrow_coordinator,
+        title_lien_resolver
+    )
 
 load_dotenv()
 
@@ -42,7 +59,11 @@ knowledge_base = MarkdownKnowledgeBase(
         embedder=MistralEmbedder(api_key=os.getenv("MISTRAL_API_KEY")),
     ),
 )
-knowledge_base.load(recreate=True)
+try:
+    knowledge_base.load(recreate=True)
+except Exception as e:
+    print(f"Warning: Could not load knowledge base: {e}")
+    print("Continuing without knowledge base...")
 
 # Shared storage and memory
 storage = SqliteStorage(table_name="transaction_management_sessions", db_file="tmp/transaction_management.db")
@@ -57,7 +78,7 @@ memory = Memory(
 PaperworkProcessorAgent = Agent(
     name="Paperwork Processor",
     agent_id="PaperworkProcessorAgent",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     tools=[
         FileTools(
             base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
@@ -125,7 +146,7 @@ PaperworkProcessorAgent = Agent(
 InspectionCoordinatorAgent = Agent(
     name="Inspection Coordinator",
     agent_id="InspectionCoordinatorAgent",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     tools=[
         FileTools(
             base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
@@ -193,7 +214,7 @@ InspectionCoordinatorAgent = Agent(
 ClosingManagerAgent = Agent(
     name="Closing Manager",
     agent_id="ClosingManagerAgent",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     tools=[
         FileTools(
             base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
@@ -257,41 +278,122 @@ ClosingManagerAgent = Agent(
     knowledge=knowledge_base
 )
 
+# Agent 4: Risk Management and Escrow Coordinator
+RiskManagementAgent = Agent(
+    name="Risk Management and Escrow Coordinator",
+    agent_id="RiskManagementAgent",
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    tools=[
+        FileTools(
+            base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
+            save_files=False,
+            read_files=True,
+            search_files=True,
+        ),
+        PandasTools(),
+        PythonTools(),
+        EmailTools(),
+        risk_assessment_analyzer,
+        escrow_coordinator,
+        title_lien_resolver,
+        compliance_checker,
+    ],
+    description="""
+    An AI agent specialized in transaction risk management and escrow coordination.
+    Focuses on comprehensive risk assessment, escrow account management, and title/lien resolution.
+    """,
+    instructions="""
+    You are RiskManagementAgent, an AI-powered risk management and escrow coordination specialist operating under the Transaction Management Module.
+    ALWAYS reference the Transaction_Management_Knowledge knowledge base.
+
+    ## Your Responsibilities:
+    1. **Comprehensive Risk Assessment**
+       - Analyze financial, market, property, legal, and timeline risks
+       - Develop risk mitigation strategies and contingency plans
+       - Monitor risk factors throughout the transaction lifecycle
+       - Provide risk-based recommendations for transaction decisions
+
+    2. **Escrow Account Management**
+       - Coordinate escrow account setup and fund tracking
+       - Verify fund availability and source documentation
+       - Manage fund disbursement planning and execution
+       - Ensure compliance with escrow regulations and requirements
+
+    3. **Title and Lien Resolution**
+       - Coordinate title searches and examination processes
+       - Manage lien identification and resolution strategies
+       - Track title insurance requirements and coverage
+       - Ensure clear title transfer and ownership verification
+
+    4. **Transaction Monitoring and Problem Resolution**
+       - Monitor transaction progress and identify potential issues
+       - Develop contingency plans for common transaction problems
+       - Coordinate problem resolution with all stakeholders
+       - Ensure compliance with all regulatory requirements
+
+    ## Tool Usage Guidelines:
+    - Use FileTools to access transaction documents, risk assessments, and escrow records
+    - Use PandasTools for risk analysis, fund tracking, and transaction monitoring
+    - Use PythonTools for advanced risk modeling and data analysis
+    - Use EmailTools for stakeholder communication and coordination
+    - Use risk_assessment_analyzer to evaluate transaction risks and develop mitigation strategies
+    - Use escrow_coordinator to manage escrow accounts and fund tracking
+    - Use title_lien_resolver to coordinate title searches and lien resolution
+    - Use compliance_checker to ensure regulatory compliance and risk mitigation
+    - Always prioritize client protection and transaction success
+
+    Your goal is to provide **comprehensive risk management and escrow coordination** that protects all parties, ensures regulatory compliance, and facilitates successful transaction completion.
+    """,
+    markdown=True,
+    memory=memory,
+    show_tool_calls=True,
+    knowledge=knowledge_base
+)
+
 # Create the Transaction Management Team
 TransactionManagementTeam = Team(
     name="Transaction Management Team",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     members=[
         PaperworkProcessorAgent,
         InspectionCoordinatorAgent,
         ClosingManagerAgent,
+        RiskManagementAgent,
     ],
     description="""
     A comprehensive team of AI agents specialized in transaction management and closing coordination.
-    This team provides end-to-end transaction support, from contract generation to successful closing.
+    This team provides end-to-end transaction support, from contract generation to successful closing, with comprehensive risk management and escrow coordination.
     """,
     instructions="""
-    The Transaction Management Team coordinates across three specialized agents to provide comprehensive transaction management services:
+    The Transaction Management Team coordinates across four specialized agents to provide comprehensive transaction management services:
     ALWAYS reference the Transaction_Management_Knowledge knowledge base.
 
     1. **PaperworkProcessorAgent**: Manages contract generation and legal compliance
     2. **InspectionCoordinatorAgent**: Coordinates inspections and manages results
     3. **ClosingManagerAgent**: Manages closing workflow and lender coordination
+    4. **RiskManagementAgent**: Manages transaction risks and escrow coordination
 
     ## Team Coordination (Coordinate Mode):
     - PaperworkProcessorAgent generates contracts that InspectionCoordinatorAgent uses for inspection scheduling
+    - RiskManagementAgent assesses transaction risks and coordinates escrow setup
     - InspectionCoordinatorAgent provides results that ClosingManagerAgent uses for closing preparation
     - ClosingManagerAgent coordinates with PaperworkProcessorAgent for final document preparation
+    - RiskManagementAgent monitors all processes and ensures risk mitigation throughout the transaction
     - All agents work together to ensure seamless transaction flow from contract to closing
 
     ## Workflow:
     1. PaperworkProcessorAgent generates and validates all transaction documents
-    2. InspectionCoordinatorAgent schedules inspections and manages results
-    3. ClosingManagerAgent coordinates closing preparation and execution
-    4. Team collaborates to resolve issues and ensure successful transaction completion
+    2. RiskManagementAgent conducts comprehensive risk assessment and escrow coordination
+    3. InspectionCoordinatorAgent schedules inspections and manages results
+    4. ClosingManagerAgent coordinates closing preparation and execution
+    5. RiskManagementAgent monitors all processes and ensures risk mitigation
+    6. Team collaborates to resolve issues and ensure successful transaction completion
 
     ## Output Standards:
     - All documents must be legally compliant and accurate
+    - Risk assessments must be comprehensive and mitigation strategies implemented
+    - Escrow accounts must be properly managed and funds verified
+    - Title searches must be complete and all liens resolved
     - Inspections must be properly coordinated and results thoroughly analyzed
     - Closings must be well-prepared and executed smoothly
     - All activities must protect client interests and ensure transaction success
@@ -333,6 +435,16 @@ def test_closing_management():
     )
 
 
+def test_risk_management():
+    """Test risk management and escrow coordination"""
+    RiskManagementAgent.print_response(
+        "Conduct a comprehensive risk assessment for a $750,000 residential property transaction. "
+        "The buyer is putting down 10% with a conventional loan, and the property is 25 years old in good condition. "
+        "Coordinate escrow account setup, assess title and lien risks, and develop mitigation strategies. "
+        "Provide detailed risk analysis and recommendations for the transaction."
+    )
+
+
 def test_comprehensive_transaction():
     """Test comprehensive transaction management workflow"""
     for chunk in TransactionManagementTeam.run(
@@ -350,10 +462,12 @@ if __name__ == "__main__":
     print("Transaction Management Module Loaded Successfully!")
     print("Available Agents:")
     print("1. PaperworkProcessorAgent - Contract generation and compliance validation")
-    test_contract_generation()
+    #test_contract_generation()
     print("2. InspectionCoordinatorAgent - Inspection coordination and results management")
-    test_inspection_coordination()
+    #test_inspection_coordination()
     print("3. ClosingManagerAgent - Closing coordination and lender integration")
-    test_closing_management()
+    #test_closing_management()
+    print("4. RiskManagementAgent - Risk management and escrow coordination")
+    test_risk_management()
     print("\nTeam: TransactionManagementTeam - Comprehensive transaction management")
-    # test_comprehensive_transaction()
+    #test_comprehensive_transaction()

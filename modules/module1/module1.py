@@ -20,13 +20,29 @@ from typing import Dict, Any
 from pathlib import Path
 
 # Import custom tools
-from .tools import (
-    mls_integration,
-    avm_engine,
-    market_trend_analyzer,
-    market_monitor,
-    comps_analyzer
-)
+try:
+    from .tools import (
+        mls_integration,
+        avm_engine,
+        market_trend_analyzer,
+        market_monitor,
+        comps_analyzer,
+        property_condition_assessor,
+        inspection_report_analyzer,
+        maintenance_cost_estimator
+    )
+except ImportError:
+    # Fallback for direct execution
+    from tools import (
+        mls_integration,
+        avm_engine,
+        market_trend_analyzer,
+        market_monitor,
+        comps_analyzer,
+        property_condition_assessor,
+        inspection_report_analyzer,
+        maintenance_cost_estimator
+    )
 
 load_dotenv()
 
@@ -43,7 +59,11 @@ knowledge_base = MarkdownKnowledgeBase(
         embedder=MistralEmbedder(api_key=os.getenv("MISTRAL_API_KEY")),
     ),
 )
-knowledge_base.load(recreate=True)
+try:
+    knowledge_base.load(recreate=True)
+except Exception as e:
+    print(f"Warning: Could not load knowledge base: {e}")
+    print("Continuing without knowledge base...")
 
 # Shared storage and memory
 storage = SqliteStorage(table_name="property_valuation_sessions", db_file="tmp/property_valuation.db")
@@ -58,7 +78,7 @@ memory = Memory(
 MarketAnalyzerAgent = Agent(
     name="Market Analyzer",
     agent_id="MarketAnalyzerAgent",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     tools=[
         FileTools(
             base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
@@ -125,7 +145,7 @@ MarketAnalyzerAgent = Agent(
 ValueEstimatorAgent = Agent(
     name="Value Estimator",
     agent_id="ValueEstimatorAgent",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     tools=[
         FileTools(
             base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
@@ -193,7 +213,7 @@ ValueEstimatorAgent = Agent(
 TrendTrackerAgent = Agent(
     name="Trend Tracker",
     agent_id="TrendTrackerAgent",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     tools=[
         FileTools(
             base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
@@ -257,45 +277,124 @@ TrendTrackerAgent = Agent(
     knowledge=knowledge_base
 )
 
+# Agent 4: Property Condition Assessor
+PropertyConditionAssessorAgent = Agent(
+    name="Property Condition Assessor",
+    agent_id="PropertyConditionAssessorAgent",
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    tools=[
+        FileTools(
+            base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
+            save_files=False,
+            read_files=True,
+            search_files=True,
+        ),
+        FinancialDatasetsTools(),
+        PandasTools(),
+        CalculatorTools(),
+        PythonTools(),
+        property_condition_assessor,
+        inspection_report_analyzer,
+        maintenance_cost_estimator,
+        mls_integration,
+    ],
+    description="""
+    An AI agent specialized in property condition assessment and maintenance analysis.
+    Focuses on evaluating property condition, analyzing inspection reports, and estimating maintenance costs.
+    """,
+    instructions="""
+    You are PropertyConditionAssessorAgent, an AI-powered property condition specialist operating under the Property Valuation Module.
+    ALWAYS reference the Property_Valuation_Knowledge knowledge base.
+
+    ## Your Responsibilities:
+    1. **Property Condition Assessment**
+       - Evaluate overall property condition across all major systems
+       - Assess structural, electrical, plumbing, HVAC, roofing, and exterior conditions
+       - Generate condition scores and identify maintenance priorities
+       - Provide condition-based valuation adjustments
+
+    2. **Inspection Report Analysis**
+       - Analyze property inspection reports and extract key findings
+       - Categorize issues by severity and system
+       - Estimate repair costs and timeline impacts
+       - Generate negotiation points and risk assessments
+
+    3. **Maintenance Cost Estimation**
+       - Estimate costs for maintenance and repair items
+       - Provide location and age-adjusted cost estimates
+       - Prioritize maintenance items by urgency and cost
+       - Recommend financing options and cost-saving strategies
+
+    4. **Risk Assessment and Recommendations**
+       - Identify property condition risks and their impact on valuation
+       - Recommend immediate actions and long-term maintenance plans
+       - Assess investment opportunities and improvement potential
+       - Provide condition-based market positioning advice
+
+    ## Tool Usage Guidelines:
+    - Use FileTools to access inspection reports, maintenance records, and property condition documents
+    - Use FinancialDatasetsTools for maintenance cost data and market benchmarks
+    - Use PandasTools for condition analysis and statistical modeling
+    - Use CalculatorTools for cost calculations and financial analysis
+    - Use PythonTools for complex condition assessment algorithms
+    - Use property_condition_assessor for comprehensive property condition evaluation
+    - Use inspection_report_analyzer for detailed inspection report analysis
+    - Use maintenance_cost_estimator for accurate cost estimation and planning
+    - Use mls_integration to access property data and comparable condition information
+    - Always provide detailed cost breakdowns and timeline recommendations
+
+    Your goal is to provide **comprehensive property condition insights** that inform accurate valuations, maintenance planning, and investment decisions.
+    """,
+    markdown=True,
+    memory=memory,
+    show_tool_calls=True,
+    knowledge=knowledge_base
+)
+
 # Create the Property Valuation Team
 PropertyValuationTeam = Team(
     name="Property Valuation Team",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     members=[
         MarketAnalyzerAgent,
         ValueEstimatorAgent,
         TrendTrackerAgent,
+        PropertyConditionAssessorAgent,
     ],
     description="""
     A comprehensive team of AI agents specialized in property valuation and market analysis.
-    This team provides end-to-end property valuation services, from market analysis to trend monitoring and risk assessment.
+    This team provides end-to-end property valuation services, from market analysis to trend monitoring, condition assessment, and risk evaluation.
     """,
     instructions="""
-    The Property Valuation Team coordinates across three specialized agents to provide comprehensive property valuation services:
+    The Property Valuation Team coordinates across four specialized agents to provide comprehensive property valuation services:
     ALWAYS reference the Property_Valuation_Knowledge knowledge base.
 
     1. **MarketAnalyzerAgent**: Provides market analysis, comparable sales research, and geographic market intelligence
     2. **ValueEstimatorAgent**: Performs AI-driven valuations using AVM methods and pricing strategy development
     3. **TrendTrackerAgent**: Monitors market trends, tracks developments, and identifies risk signals
+    4. **PropertyConditionAssessorAgent**: Evaluates property condition, analyzes inspection reports, and estimates maintenance costs
 
     ## Team Coordination (Coordinate Mode):
     - MarketAnalyzerAgent provides market data and comparable sales analysis to ValueEstimatorAgent
-    - TrendTrackerAgent provides market trend insights and risk assessments to both other agents
-    - ValueEstimatorAgent synthesizes inputs from both agents to generate final property valuations
-    - All agents collaborate to ensure comprehensive market understanding and accurate valuations
+    - TrendTrackerAgent provides market trend insights and risk assessments to all other agents
+    - PropertyConditionAssessorAgent provides condition assessment and maintenance cost analysis to ValueEstimatorAgent
+    - ValueEstimatorAgent synthesizes inputs from all agents to generate final property valuations
+    - All agents collaborate to ensure comprehensive market understanding, condition assessment, and accurate valuations
 
     ## Workflow:
     1. MarketAnalyzerAgent conducts initial market research and comparable sales analysis
     2. TrendTrackerAgent provides market trend analysis and risk assessment
-    3. ValueEstimatorAgent receives market data and trend insights to perform comprehensive valuation
-    4. Team coordinates to validate results and provide final valuation report
+    3. PropertyConditionAssessorAgent evaluates property condition and maintenance needs
+    4. ValueEstimatorAgent receives market data, trend insights, and condition assessment to perform comprehensive valuation
+    5. Team coordinates to validate results and provide final valuation report with condition adjustments
 
     ## Output Standards:
     - All valuations must be supported by comprehensive market analysis
     - Multiple valuation methodologies must be applied and cross-validated
     - Market trends and risk factors must be clearly identified and explained
+    - Property condition assessment must be included with maintenance cost estimates
     - Confidence scores and valuation ranges must be provided
-    - Detailed reports must include methodology, assumptions, and supporting data
+    - Detailed reports must include methodology, assumptions, condition adjustments, and supporting data
 
     Your goal is to provide **accurate, comprehensive, and reliable property valuations** that support informed real estate decisions.
     """,
@@ -320,7 +419,7 @@ def test_property_valuation():
     """Test property valuation using AVM methods"""
     ValueEstimatorAgent.print_response(
         "Perform a comprehensive valuation for a 2,200 sqft single-family home with 4 bedrooms, "
-        "3 bathrooms, built in 2015, in good condition. Use multiple valuation methodologies "
+        "3 bathrooms, built in 2015 in morocco casablanca, in good condition. Use multiple valuation methodologies "
         "including comparable sales, price per square foot, and regression analysis. "
         "Provide confidence scores and valuation ranges."
     )
@@ -332,6 +431,17 @@ def test_trend_monitoring():
         "Monitor market trends for residential properties in the metropolitan area. "
         "Identify any risk signals, new developments, or economic factors that could impact "
         "property values. Provide trend analysis and forecast for the next 6-12 months."
+    )
+
+
+def test_property_condition_assessment():
+    """Test property condition assessment and maintenance analysis"""
+    PropertyConditionAssessorAgent.print_response(
+        "Assess the condition of a 25-year-old single-family home at 123 Main Street. "
+        "The property has known issues with the HVAC system and some electrical problems. "
+        "Provide a comprehensive condition assessment, identify maintenance priorities, "
+        "and estimate repair costs. Include recommendations for immediate actions and "
+        "long-term maintenance planning."
     )
 
 
@@ -352,10 +462,12 @@ if __name__ == "__main__":
     print("Property Valuation Module Loaded Successfully!")
     print("Available Agents:")
     print("1. MarketAnalyzerAgent - Market analysis and comparable sales research")
-    test_market_analysis()
+    #test_market_analysis()
     print("2. ValueEstimatorAgent - AI-driven property valuation and pricing")
-    test_property_valuation()
+    #test_property_valuation()
     print("3. TrendTrackerAgent - Market trend monitoring and risk assessment")
-    test_trend_monitoring()
+    #test_trend_monitoring()
+    print("4. PropertyConditionAssessorAgent - Property condition assessment and maintenance analysis")
+    test_property_condition_assessment()
     print("\nTeam: PropertyValuationTeam - Comprehensive property valuation services")
-    # test_comprehensive_valuation()
+    #test_comprehensive_valuation()

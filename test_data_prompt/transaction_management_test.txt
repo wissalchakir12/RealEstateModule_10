@@ -1,0 +1,131 @@
+TRANSACTION MANAGEMENT TEST DATA
+=================================
+
+Transaction Details:
+- Transaction ID: TX-2024-001
+- Property Address: 789 Pine Street, Metro City
+- Purchase Price: $575,000
+- Buyer: John and Sarah Smith
+- Seller: Michael Johnson
+- Agent: Real Estate Pro Team
+- Closing Date: March 15, 2024
+- Status: Under Contract
+
+Contract Information:
+- Contract Date: February 1, 2024
+- Offer Price: $575,000
+- Earnest Money: $10,000
+- Down Payment: $115,000 (20%)
+- Financing: Conventional loan
+- Loan Amount: $460,000
+- Interest Rate: 6.25%
+- Loan Term: 30 years
+
+Key Dates and Deadlines:
+- Inspection Period: February 1-8, 2024
+- Appraisal Deadline: February 15, 2024
+- Loan Approval: February 20, 2024
+- Final Walkthrough: March 13, 2024
+- Closing: March 15, 2024
+- Possession: March 15, 2024
+
+Inspection Results:
+- General Inspection: Completed February 5, 2024
+- Issues Found: Minor electrical outlet, loose handrail
+- Estimated Repair Cost: $850
+- Seller Response: Agreed to repair electrical, buyer to fix handrail
+- Pest Inspection: No issues found
+- Radon Test: 2.1 pCi/L (below EPA action level)
+- HVAC Inspection: System in good condition, 5 years old
+
+Appraisal Information:
+- Appraised Value: $580,000
+- Appraiser: ABC Appraisal Services
+- Appraisal Date: February 12, 2024
+- Comparable Sales Used: 3 properties within 0.5 miles
+- Appraisal Conditions: None
+- LTV Ratio: 79.3%
+
+Title and Escrow:
+- Title Company: Metro Title & Escrow
+- Escrow Officer: Jennifer Davis
+- Title Search: Clean title, no liens
+- Title Insurance: $2,875 (buyer), $1,150 (lender)
+- Escrow Fee: $1,200
+- Recording Fees: $150
+
+Financing Details:
+- Lender: First National Bank
+- Loan Officer: Robert Wilson
+- Pre-approval Date: January 15, 2024
+- Loan Application: January 20, 2024
+- Underwriting: Completed February 18, 2024
+- Final Approval: February 20, 2024
+- Funding: March 14, 2024
+
+Closing Costs Breakdown:
+- Loan Origination: $2,300
+- Appraisal: $450
+- Credit Report: $75
+- Title Insurance: $4,025
+- Escrow Fee: $1,200
+- Recording Fees: $150
+- Transfer Tax: $1,150
+- Homeowners Insurance: $1,800
+- Property Taxes: $2,875
+- Total Closing Costs: $14,025
+
+Risk Assessment:
+- Financial Risk: Low (20% down payment, good credit)
+- Market Risk: Low (stable market conditions)
+- Property Risk: Low (recent inspection, good condition)
+- Legal Risk: Low (clean title, standard contract)
+- Timeline Risk: Low (all deadlines on track)
+
+Contingencies:
+- Inspection Contingency: Satisfied
+- Appraisal Contingency: Satisfied
+- Financing Contingency: Satisfied
+- Sale of Buyer's Home: N/A
+- HOA Approval: N/A
+
+Documentation Status:
+- Purchase Agreement: Signed by all parties
+- Addendums: 2 (inspection response, repair agreement)
+- Disclosures: Complete and signed
+- Loan Documents: Ready for signing
+- Title Documents: Prepared
+- Insurance: Binder received
+
+Communication Log:
+- February 1: Contract executed, earnest money deposited
+- February 5: Inspection completed, issues identified
+- February 8: Inspection response negotiated
+- February 12: Appraisal completed
+- February 15: Appraisal contingency satisfied
+- February 20: Loan approved
+- March 1: Final walkthrough scheduled
+- March 13: Final walkthrough completed
+- March 14: Funding received
+- March 15: Closing completed
+
+Next Steps:
+- Prepare closing documents
+- Coordinate final walkthrough
+- Ensure all parties are ready for closing
+- Verify funding is in place
+- Complete final title search
+- Schedule closing appointment
+
+Potential Issues:
+- None identified at this time
+- All contingencies satisfied
+- Timeline on track
+- All parties cooperating
+
+Success Metrics:
+- Transaction Timeline: 42 days (target: 45 days)
+- Client Satisfaction: 5/5 stars
+- Issue Resolution: 100%
+- Documentation Accuracy: 100%
+- Closing Success Rate: 100%

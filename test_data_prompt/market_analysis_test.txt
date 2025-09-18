@@ -1,0 +1,128 @@
+MARKET ANALYSIS TEST DATA
+=========================
+
+Market Overview:
+- Analysis Period: Q4 2023 - Q1 2024
+- Geographic Area: Metro City Metropolitan Area
+- Market Type: Mixed residential (single-family, condos, townhomes)
+- Market Status: Balanced market trending toward seller's market
+
+Key Market Indicators:
+- Median Home Price: $485,000 (+8.2% YoY)
+- Average Days on Market: 28 days (-15% YoY)
+- Inventory Level: 2.1 months supply (-0.8 months YoY)
+- Sales Volume: 1,247 units (+12.5% YoY)
+- Price per Square Foot: $285 (+6.8% YoY)
+
+Economic Factors:
+- Interest Rates: 6.5% (30-year fixed)
+- Employment Rate: 3.2% (below national average)
+- Population Growth: 2.8% annually
+- Median Household Income: $78,500 (+4.2% YoY)
+- GDP Growth: 2.1% (local economy)
+
+Demographic Analysis:
+- Primary Buyers: Millennials (35-44 years old)
+- Secondary Buyers: Gen X (45-54 years old)
+- First-time Buyers: 42% of market
+- Move-up Buyers: 38% of market
+- Investors: 20% of market
+
+Neighborhood Analysis:
+
+Downtown District:
+- Median Price: $650,000
+- Price Trend: +12.5% YoY
+- Days on Market: 18
+- Inventory: 1.8 months
+- Key Features: Walkability, nightlife, transit access
+- Target Demographics: Young professionals, empty nesters
+
+Suburban Heights:
+- Median Price: $425,000
+- Price Trend: +6.8% YoY
+- Days on Market: 32
+- Inventory: 2.5 months
+- Key Features: Schools, family-friendly, space
+- Target Demographics: Families, first-time buyers
+
+Luxury Estates:
+- Median Price: $1,200,000
+- Price Trend: +15.2% YoY
+- Days on Market: 45
+- Inventory: 3.2 months
+- Key Features: Privacy, amenities, exclusivity
+- Target Demographics: High-income professionals, executives
+
+Investment Analysis:
+- Cap Rates: 5.2% (single-family), 6.8% (multi-family)
+- Cash Flow: Positive in 78% of properties
+- Appreciation: 8.5% average annual
+- Rental Yield: 4.8% average
+- Vacancy Rate: 3.2%
+
+Market Trends:
+- Technology Integration: Smart home features increasing value by 8-12%
+- Sustainability: Energy-efficient homes commanding 5-7% premium
+- Remote Work: Home office spaces becoming essential
+- Outdoor Living: Pool and outdoor kitchen features trending
+- Multi-generational: ADU and in-law suite demand growing
+
+Competitive Analysis:
+- Active Listings: 1,847 properties
+- New Listings: 312 this month
+- Pending Sales: 456 properties
+- Sold Properties: 389 this month
+- Price Reductions: 23% of active listings
+
+Market Forecast (Next 12 Months):
+- Price Appreciation: 6-8% expected
+- Sales Volume: +8-10% projected
+- Inventory: Remaining tight (2-3 months supply)
+- Interest Rates: Stable to slightly increasing
+- Market Conditions: Continued seller's market
+
+Investment Opportunities:
+- Emerging Neighborhoods: 3 areas with 15%+ growth potential
+- Development Projects: 5 major projects planned
+- Infrastructure: New transit line opening 2025
+- Zoning Changes: Mixed-use development opportunities
+- Tax Incentives: First-time buyer programs available
+
+Risk Factors:
+- Interest Rate Sensitivity: High
+- Economic Uncertainty: Medium
+- Supply Constraints: High
+- Regulatory Changes: Low
+- Natural Disasters: Low
+
+Market Segmentation:
+- Luxury Market ($1M+): 8% of sales, 15% of inventory
+- Mid-Market ($300K-$800K): 65% of sales, 70% of inventory
+- Entry Level (<$300K): 27% of sales, 15% of inventory
+
+Seasonal Patterns:
+- Spring: Peak buying season (35% of annual sales)
+- Summer: High activity, competitive market
+- Fall: Moderate activity, good opportunities
+- Winter: Lowest activity, best negotiating power
+
+Technology Impact:
+- Virtual Tours: 45% of buyers using virtual options
+- Online Platforms: 78% of buyers starting search online
+- AI Tools: 23% of agents using AI for pricing
+- Mobile Apps: 67% of buyers using mobile devices
+
+Market Recommendations:
+- For Buyers: Act quickly, be prepared to compete
+- For Sellers: Price competitively, highlight unique features
+- For Investors: Focus on emerging neighborhoods
+- For Agents: Leverage technology, build relationships
+- For Developers: Consider mixed-use projects
+
+Data Sources:
+- MLS Data: Primary source
+- Census Bureau: Demographic data
+- Federal Reserve: Economic indicators
+- Local Government: Zoning and development data
+- Industry Reports: Market research firms

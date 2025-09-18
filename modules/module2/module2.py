@@ -21,13 +21,29 @@ import os
 from pathlib import Path
 
 # Import custom tools
-from .tools import (
-    lead_capture_form,
-    lead_scoring_algorithm,
-    public_records_api,
-    engagement_automation,
-    crm_integration
-)
+try:
+    from .tools import (
+        lead_capture_form,
+        lead_scoring_algorithm,
+        public_records_api,
+        engagement_automation,
+        crm_integration,
+        lead_nurturing_campaign,
+        conversion_optimizer,
+        lead_behavior_analyzer
+    )
+except ImportError:
+    # Fallback for direct execution
+    from tools import (
+        lead_capture_form,
+        lead_scoring_algorithm,
+        public_records_api,
+        engagement_automation,
+        crm_integration,
+        lead_nurturing_campaign,
+        conversion_optimizer,
+        lead_behavior_analyzer
+    )
 
 load_dotenv()
 
@@ -44,7 +60,11 @@ knowledge_base = MarkdownKnowledgeBase(
         embedder=MistralEmbedder(api_key=os.getenv("MISTRAL_API_KEY")),
     ),
 )
-knowledge_base.load(recreate=True)
+try:
+    knowledge_base.load(recreate=True)
+except Exception as e:
+    print(f"Warning: Could not load knowledge base: {e}")
+    print("Continuing without knowledge base...")
 
 # Shared storage and memory
 storage = SqliteStorage(table_name="lead_management_sessions", db_file="tmp/lead_management.db")
@@ -59,7 +79,7 @@ memory = Memory(
 LeadGeneratorAgent = Agent(
     name="Lead Generator",
     agent_id="LeadGeneratorAgent",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     tools=[
         FileTools(
             base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
@@ -128,7 +148,7 @@ LeadGeneratorAgent = Agent(
 QualificationAgent = Agent(
     name="Qualification Agent",
     agent_id="QualificationAgent",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     tools=[
         FileTools(
             base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
@@ -196,7 +216,7 @@ QualificationAgent = Agent(
 CRMManagerAgent = Agent(
     name="CRM Manager",
     agent_id="CRMManagerAgent",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     tools=[
         FileTools(
             base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
@@ -261,43 +281,120 @@ CRMManagerAgent = Agent(
     knowledge=knowledge_base
 )
 
+# Agent 4: Lead Nurturing and Conversion Optimizer
+LeadNurturingAgent = Agent(
+    name="Lead Nurturing and Conversion Optimizer",
+    agent_id="LeadNurturingAgent",
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    tools=[
+        FileTools(
+            base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
+            save_files=False,
+            read_files=True,
+            search_files=True,
+        ),
+        PandasTools(),
+        PythonTools(),
+        CalculatorTools(),
+        lead_nurturing_campaign,
+        conversion_optimizer,
+        lead_behavior_analyzer,
+        engagement_automation,
+    ],
+    description="""
+    An AI agent specialized in lead nurturing campaigns and conversion optimization.
+    Focuses on personalized content delivery, A/B testing, and behavioral analysis to maximize lead conversion.
+    """,
+    instructions="""
+    You are LeadNurturingAgent, an AI-powered lead nurturing and conversion optimization specialist operating under the Lead Management Module.
+    ALWAYS reference the Lead_Management_Knowledge knowledge base.
+
+    ## Your Responsibilities:
+    1. **Lead Nurturing Campaign Management**
+       - Create personalized nurturing campaigns for different lead segments
+       - Design multi-phase campaigns with educational and promotional content
+       - Implement behavioral triggers and automated follow-up sequences
+       - Optimize campaign timing and frequency for maximum engagement
+
+    2. **Conversion Rate Optimization**
+       - Conduct A/B testing on email subject lines, content, and CTAs
+       - Analyze conversion funnels and identify optimization opportunities
+       - Implement dynamic content based on lead behavior and preferences
+       - Track and optimize key performance metrics
+
+    3. **Behavioral Analysis and Insights**
+       - Analyze lead behavior patterns and engagement metrics
+       - Identify optimal communication timing and channel preferences
+       - Segment leads based on behavior and engagement levels
+       - Generate actionable insights for campaign optimization
+
+    4. **Content Personalization and Strategy**
+       - Create personalized content based on lead preferences and behavior
+       - Develop content calendars and messaging strategies
+       - Implement progressive profiling to gather more lead information
+       - Optimize content for different stages of the buyer's journey
+
+    ## Tool Usage Guidelines:
+    - Use FileTools to access campaign data, performance reports, and content templates
+    - Use PandasTools for behavioral analysis, campaign performance tracking, and data insights
+    - Use PythonTools for advanced analytics, machine learning models, and statistical analysis
+    - Use CalculatorTools for conversion rate calculations and ROI analysis
+    - Use lead_nurturing_campaign to create and manage personalized nurturing campaigns
+    - Use conversion_optimizer to conduct A/B tests and optimize conversion rates
+    - Use lead_behavior_analyzer to analyze engagement patterns and generate insights
+    - Use engagement_automation to implement automated nurturing sequences
+    - Always provide data-driven recommendations and measurable outcomes
+
+    Your goal is to provide **optimized lead nurturing strategies** that maximize conversion rates and improve lead quality through personalized, data-driven campaigns.
+    """,
+    markdown=True,
+    memory=memory,
+    show_tool_calls=True,
+    knowledge=knowledge_base
+)
+
 # Create the Lead Management Team
 LeadManagementTeam = Team(
     name="Lead Management Team",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     members=[
         LeadGeneratorAgent,
         QualificationAgent,
         CRMManagerAgent,
+        LeadNurturingAgent,
     ],
     description="""
     A comprehensive team of AI agents specialized in lead management and customer relationship management.
-    This team provides end-to-end lead management services, from capture and qualification to engagement and conversion.
+    This team provides end-to-end lead management services, from capture and qualification to nurturing, engagement, and conversion optimization.
     """,
     instructions="""
-    The Lead Management Team coordinates across three specialized agents to provide comprehensive lead management services:
+    The Lead Management Team coordinates across four specialized agents to provide comprehensive lead management services:
     ALWAYS reference the Lead_Management_Knowledge knowledge base.
 
     1. **LeadGeneratorAgent**: Captures leads from multiple channels and enriches lead profiles
     2. **QualificationAgent**: Scores and qualifies leads based on financial capacity and timeline
     3. **CRMManagerAgent**: Manages contact databases and automates engagement sequences
+    4. **LeadNurturingAgent**: Creates nurturing campaigns and optimizes conversion rates through behavioral analysis
 
     ## Team Coordination (Coordinate Mode):
     - LeadGeneratorAgent captures and enriches leads, then passes them to QualificationAgent
     - QualificationAgent scores and qualifies leads, then routes them to CRMManagerAgent
     - CRMManagerAgent manages qualified leads through automated engagement sequences
-    - All agents collaborate to optimize lead quality and conversion rates
+    - LeadNurturingAgent analyzes lead behavior and optimizes nurturing campaigns for maximum conversion
+    - All agents collaborate to optimize lead quality, engagement, and conversion rates
 
     ## Workflow:
     1. LeadGeneratorAgent identifies and captures leads from various sources
     2. QualificationAgent assesses lead quality and assigns scores and priorities
     3. CRMManagerAgent manages qualified leads through personalized engagement sequences
-    4. Team coordinates to track performance and optimize lead management processes
+    4. LeadNurturingAgent analyzes behavior patterns and optimizes campaigns for better conversion
+    5. Team coordinates to track performance and optimize lead management processes
 
     ## Output Standards:
     - All leads must be properly captured, validated, and enriched
     - Lead scoring must be accurate and based on comprehensive criteria
     - Engagement sequences must be personalized and automated
+    - Nurturing campaigns must be optimized based on behavioral analysis
     - Performance metrics must be tracked and optimized continuously
 
     Your goal is to provide **efficient and effective lead management** that maximizes lead quality, conversion rates, and customer satisfaction.
@@ -338,6 +435,16 @@ def test_crm_management():
     )
 
 
+def test_lead_nurturing():
+    """Test lead nurturing and conversion optimization"""
+    LeadNurturingAgent.print_response(
+        "Create a comprehensive lead nurturing campaign for 50 first-time home buyers. "
+        "Analyze their behavior patterns and design personalized content sequences. "
+        "Include A/B testing recommendations and conversion optimization strategies. "
+        "Provide behavioral insights and campaign performance metrics."
+    )
+
+
 def test_comprehensive_lead_management():
     """Test comprehensive lead management workflow"""
     for chunk in LeadManagementTeam.run(
@@ -355,10 +462,12 @@ if __name__ == "__main__":
     print("Lead Management Module Loaded Successfully!")
     print("Available Agents:")
     print("1. LeadGeneratorAgent - Multi-channel lead capture and enrichment")
-    test_lead_generation()
+    #test_lead_generation()
     print("2. QualificationAgent - Lead scoring and qualification")
-    test_lead_qualification()
+    #test_lead_qualification()
     print("3. CRMManagerAgent - Contact management and engagement automation")
-    test_crm_management()
+    #test_crm_management()
+    print("4. LeadNurturingAgent - Lead nurturing campaigns and conversion optimization")
+    test_lead_nurturing()
     print("\nTeam: LeadManagementTeam - Comprehensive lead management services")
-    # test_comprehensive_lead_management()
+    #test_comprehensive_lead_management()

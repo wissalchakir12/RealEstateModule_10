@@ -758,3 +758,485 @@ def comps_analyzer(
         },
         "analysis_date": datetime.now().isoformat()
     }
+
+
+@tool(
+    name="property_condition_assessor",
+    description="Assess property condition and identify maintenance needs",
+    show_result=True,
+)
+def property_condition_assessor(
+    property_address: str,
+    property_age: int,
+    property_type: str = "residential",
+    last_inspection_date: Optional[str] = None,
+    known_issues: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """
+    Assess property condition and identify maintenance needs.
+    
+    Args:
+        property_address: Address of the property
+        property_age: Age of the property in years
+        property_type: Type of property (residential/commercial/industrial)
+        last_inspection_date: Date of last inspection (YYYY-MM-DD format)
+        known_issues: List of known issues or problems
+        
+    Returns:
+        Dictionary containing property condition assessment
+    """
+    current_date = datetime.now()
+    
+    # Simulate property condition assessment based on age and type
+    condition_scores = {
+        "structural": 0,
+        "electrical": 0,
+        "plumbing": 0,
+        "hvac": 0,
+        "roofing": 0,
+        "exterior": 0,
+        "interior": 0,
+        "appliances": 0
+    }
+    
+    # Age-based condition scoring (0-100 scale)
+    age_factor = max(0, 100 - (property_age * 2))  # 2 points deduction per year
+    
+    # System-specific condition assessment
+    systems = {
+        "structural": {"base_score": 95, "age_factor": 1.5, "lifespan": 100},
+        "electrical": {"base_score": 90, "age_factor": 2.0, "lifespan": 30},
+        "plumbing": {"base_score": 85, "age_factor": 2.5, "lifespan": 40},
+        "hvac": {"base_score": 80, "age_factor": 3.0, "lifespan": 20},
+        "roofing": {"base_score": 90, "age_factor": 2.5, "lifespan": 25},
+        "exterior": {"base_score": 85, "age_factor": 2.0, "lifespan": 30},
+        "interior": {"base_score": 80, "age_factor": 1.5, "lifespan": 20},
+        "appliances": {"base_score": 75, "age_factor": 4.0, "lifespan": 15}
+    }
+    
+    maintenance_items = []
+    urgent_issues = []
+    recommended_upgrades = []
+    
+    for system, config in systems.items():
+        # Calculate condition score
+        age_penalty = min(property_age * config["age_factor"], 50)
+        condition_score = max(0, config["base_score"] - age_penalty)
+        condition_scores[system] = round(condition_score, 1)
+        
+        # Determine maintenance needs
+        if condition_score < 30:
+            urgent_issues.append({
+                "system": system,
+                "issue": f"Critical {system} system failure",
+                "priority": "Urgent",
+                "estimated_cost": np.random.randint(5000, 25000)
+            })
+        elif condition_score < 60:
+            maintenance_items.append({
+                "system": system,
+                "maintenance": f"{system.title()} system needs attention",
+                "priority": "High",
+                "estimated_cost": np.random.randint(1000, 8000)
+            })
+        elif condition_score < 80:
+            maintenance_items.append({
+                "system": system,
+                "maintenance": f"{system.title()} system maintenance recommended",
+                "priority": "Medium",
+                "estimated_cost": np.random.randint(200, 2000)
+            })
+        
+        # Check if system is near end of life
+        if property_age > config["lifespan"] * 0.8:
+            recommended_upgrades.append({
+                "system": system,
+                "upgrade": f"{system.title()} system replacement recommended",
+                "reason": f"System age ({property_age} years) exceeds 80% of expected lifespan ({config['lifespan']} years)",
+                "estimated_cost": np.random.randint(3000, 15000)
+            })
+    
+    # Add known issues if provided
+    if known_issues:
+        for issue in known_issues:
+            urgent_issues.append({
+                "system": "General",
+                "issue": issue,
+                "priority": "High",
+                "estimated_cost": np.random.randint(500, 5000)
+            })
+    
+    # Calculate overall condition score
+    overall_condition = round(sum(condition_scores.values()) / len(condition_scores), 1)
+    
+    # Determine overall condition rating
+    if overall_condition >= 90:
+        condition_rating = "Excellent"
+    elif overall_condition >= 80:
+        condition_rating = "Good"
+    elif overall_condition >= 70:
+        condition_rating = "Fair"
+    elif overall_condition >= 60:
+        condition_rating = "Poor"
+    else:
+        condition_rating = "Critical"
+    
+    # Calculate total maintenance costs
+    total_urgent_cost = sum(item["estimated_cost"] for item in urgent_issues)
+    total_maintenance_cost = sum(item["estimated_cost"] for item in maintenance_items)
+    total_upgrade_cost = sum(item["estimated_cost"] for item in recommended_upgrades)
+    
+    return {
+        "property_info": {
+            "address": property_address,
+            "age_years": property_age,
+            "property_type": property_type,
+            "assessment_date": current_date.isoformat(),
+            "last_inspection": last_inspection_date
+        },
+        "condition_assessment": {
+            "overall_condition_score": overall_condition,
+            "condition_rating": condition_rating,
+            "system_scores": condition_scores
+        },
+        "maintenance_analysis": {
+            "urgent_issues": urgent_issues,
+            "maintenance_items": maintenance_items,
+            "recommended_upgrades": recommended_upgrades,
+            "cost_summary": {
+                "urgent_repairs": total_urgent_cost,
+                "maintenance": total_maintenance_cost,
+                "upgrades": total_upgrade_cost,
+                "total_estimated_cost": total_urgent_cost + total_maintenance_cost + total_upgrade_cost
+            }
+        },
+        "recommendations": {
+            "immediate_actions": [item["issue"] for item in urgent_issues],
+            "maintenance_priority": sorted(maintenance_items, key=lambda x: x["priority"]),
+            "investment_opportunities": recommended_upgrades
+        }
+    }
+
+
+@tool(
+    name="inspection_report_analyzer",
+    description="Analyze property inspection reports and extract key findings",
+    show_result=True,
+)
+def inspection_report_analyzer(
+    inspection_report: str,
+    property_address: str,
+    inspection_date: str,
+    inspector_company: Optional[str] = None,
+) -> Dict[str, Any]:
+    """
+    Analyze property inspection reports and extract key findings.
+    
+    Args:
+        inspection_report: Text content of the inspection report
+        property_address: Address of the inspected property
+        inspection_date: Date of inspection (YYYY-MM-DD format)
+        inspector_company: Name of the inspection company
+        
+    Returns:
+        Dictionary containing analysis of inspection findings
+    """
+    # Simulate inspection report analysis
+    # In production, this would use NLP to parse actual inspection reports
+    
+    # Common inspection categories and issues
+    inspection_categories = {
+        "structural": {
+            "issues": ["Foundation cracks", "Settlement", "Structural damage"],
+            "severity": ["Minor", "Moderate", "Major"]
+        },
+        "electrical": {
+            "issues": ["Outdated wiring", "GFCI issues", "Panel problems"],
+            "severity": ["Minor", "Moderate", "Major"]
+        },
+        "plumbing": {
+            "issues": ["Leaks", "Water pressure", "Drainage problems"],
+            "severity": ["Minor", "Moderate", "Major"]
+        },
+        "hvac": {
+            "issues": ["System age", "Efficiency", "Ductwork"],
+            "severity": ["Minor", "Moderate", "Major"]
+        },
+        "roofing": {
+            "issues": ["Shingle condition", "Flashing", "Gutters"],
+            "severity": ["Minor", "Moderate", "Major"]
+        },
+        "exterior": {
+            "issues": ["Siding", "Windows", "Paint condition"],
+            "severity": ["Minor", "Moderate", "Major"]
+        },
+        "interior": {
+            "issues": ["Flooring", "Walls", "Ceilings"],
+            "severity": ["Minor", "Moderate", "Major"]
+        }
+    }
+    
+    # Simulate findings based on report content analysis
+    findings = []
+    total_issues = 0
+    critical_issues = 0
+    estimated_costs = []
+    
+    for category, config in inspection_categories.items():
+        # Simulate random findings for demonstration
+        num_issues = np.random.randint(0, 3)
+        for _ in range(num_issues):
+            issue = np.random.choice(config["issues"])
+            severity = np.random.choice(config["severity"])
+            
+            # Estimate cost based on severity
+            if severity == "Minor":
+                cost = np.random.randint(100, 1000)
+            elif severity == "Moderate":
+                cost = np.random.randint(1000, 5000)
+            else:  # Major
+                cost = np.random.randint(5000, 20000)
+                critical_issues += 1
+            
+            finding = {
+                "category": category,
+                "issue": issue,
+                "severity": severity,
+                "estimated_cost": cost,
+                "recommendation": f"Address {issue.lower()} in {category} system"
+            }
+            
+            findings.append(finding)
+            estimated_costs.append(cost)
+            total_issues += 1
+    
+    # Calculate summary statistics
+    total_estimated_cost = sum(estimated_costs)
+    avg_cost_per_issue = total_estimated_cost / max(total_issues, 1)
+    
+    # Categorize findings by severity
+    severity_counts = {"Minor": 0, "Moderate": 0, "Major": 0}
+    for finding in findings:
+        severity_counts[finding["severity"]] += 1
+    
+    # Generate recommendations
+    recommendations = []
+    if critical_issues > 0:
+        recommendations.append("Address critical issues before closing")
+    if total_estimated_cost > 10000:
+        recommendations.append("Consider negotiating repair credits")
+    if len(findings) > 10:
+        recommendations.append("Property may need significant maintenance")
+    
+    return {
+        "inspection_info": {
+            "property_address": property_address,
+            "inspection_date": inspection_date,
+            "inspector_company": inspector_company,
+            "analysis_date": datetime.now().isoformat()
+        },
+        "findings_summary": {
+            "total_issues": total_issues,
+            "critical_issues": critical_issues,
+            "severity_breakdown": severity_counts,
+            "total_estimated_cost": total_estimated_cost,
+            "average_cost_per_issue": round(avg_cost_per_issue, 2)
+        },
+        "detailed_findings": findings,
+        "recommendations": {
+            "immediate_actions": recommendations,
+            "negotiation_points": [f["issue"] for f in findings if f["severity"] == "Major"],
+            "maintenance_plan": [f["recommendation"] for f in findings if f["severity"] in ["Minor", "Moderate"]]
+        },
+        "risk_assessment": {
+            "overall_risk": "High" if critical_issues > 2 else "Medium" if critical_issues > 0 else "Low",
+            "cost_impact": "Significant" if total_estimated_cost > 15000 else "Moderate" if total_estimated_cost > 5000 else "Minimal",
+            "timeline_impact": "Delayed closing recommended" if critical_issues > 1 else "Normal timeline"
+        }
+    }
+
+
+@tool(
+    name="maintenance_cost_estimator",
+    description="Estimate maintenance and repair costs for property improvements",
+    show_result=True,
+)
+def maintenance_cost_estimator(
+    property_address: str,
+    maintenance_items: List[str],
+    property_sqft: int,
+    property_age: int,
+    location: str,
+) -> Dict[str, Any]:
+    """
+    Estimate maintenance and repair costs for property improvements.
+    
+    Args:
+        property_address: Address of the property
+        maintenance_items: List of maintenance/repair items needed
+        property_sqft: Square footage of the property
+        property_age: Age of the property in years
+        location: Geographic location for cost estimation
+        
+    Returns:
+        Dictionary containing cost estimates and recommendations
+    """
+    # Base cost database for common maintenance items
+    cost_database = {
+        "roof_repair": {"base_cost": 300, "per_sqft": True, "complexity_factor": 1.2},
+        "roof_replacement": {"base_cost": 500, "per_sqft": True, "complexity_factor": 1.5},
+        "hvac_repair": {"base_cost": 800, "per_sqft": False, "complexity_factor": 1.0},
+        "hvac_replacement": {"base_cost": 8000, "per_sqft": False, "complexity_factor": 1.3},
+        "plumbing_repair": {"base_cost": 400, "per_sqft": False, "complexity_factor": 1.1},
+        "electrical_repair": {"base_cost": 600, "per_sqft": False, "complexity_factor": 1.2},
+        "flooring_repair": {"base_cost": 8, "per_sqft": True, "complexity_factor": 1.0},
+        "flooring_replacement": {"base_cost": 12, "per_sqft": True, "complexity_factor": 1.1},
+        "painting_interior": {"base_cost": 3, "per_sqft": True, "complexity_factor": 1.0},
+        "painting_exterior": {"base_cost": 2, "per_sqft": True, "complexity_factor": 1.2},
+        "window_replacement": {"base_cost": 500, "per_sqft": False, "complexity_factor": 1.0},
+        "appliance_repair": {"base_cost": 300, "per_sqft": False, "complexity_factor": 1.0},
+        "appliance_replacement": {"base_cost": 1200, "per_sqft": False, "complexity_factor": 1.0},
+        "landscaping": {"base_cost": 5, "per_sqft": True, "complexity_factor": 1.0},
+        "driveway_repair": {"base_cost": 8, "per_sqft": True, "complexity_factor": 1.1},
+        "fence_repair": {"base_cost": 15, "per_sqft": True, "complexity_factor": 1.0},
+        "deck_repair": {"base_cost": 20, "per_sqft": True, "complexity_factor": 1.2},
+        "basement_waterproofing": {"base_cost": 10, "per_sqft": True, "complexity_factor": 1.5},
+        "insulation_upgrade": {"base_cost": 2, "per_sqft": True, "complexity_factor": 1.0},
+        "energy_efficiency": {"base_cost": 4, "per_sqft": True, "complexity_factor": 1.1}
+    }
+    
+    # Location-based cost multipliers
+    location_multipliers = {
+        "urban": 1.3,
+        "suburban": 1.0,
+        "rural": 0.8,
+        "high_cost_area": 1.5,
+        "low_cost_area": 0.7
+    }
+    
+    # Age-based complexity factors
+    age_complexity = 1.0 + (property_age * 0.01)  # 1% increase per year
+    
+    # Estimate costs for each maintenance item
+    cost_estimates = []
+    total_estimated_cost = 0
+    
+    for item in maintenance_items:
+        # Find matching cost data
+        item_lower = item.lower().replace(" ", "_")
+        cost_data = None
+        
+        # Try to match item with cost database
+        for key, data in cost_database.items():
+            if key in item_lower or any(word in item_lower for word in key.split("_")):
+                cost_data = data
+                break
+        
+        if not cost_data:
+            # Default cost estimation for unknown items
+            cost_data = {"base_cost": 500, "per_sqft": False, "complexity_factor": 1.0}
+        
+        # Calculate base cost
+        if cost_data["per_sqft"]:
+            base_cost = cost_data["base_cost"] * property_sqft
+        else:
+            base_cost = cost_data["base_cost"]
+        
+        # Apply complexity factors
+        complexity_factor = cost_data["complexity_factor"] * age_complexity
+        
+        # Apply location multiplier (simplified - in production, use actual location data)
+        location_multiplier = location_multipliers.get("suburban", 1.0)
+        
+        # Calculate final cost
+        final_cost = base_cost * complexity_factor * location_multiplier
+        
+        # Add some variance for realism
+        variance = np.random.uniform(0.8, 1.2)
+        final_cost *= variance
+        
+        cost_estimate = {
+            "item": item,
+            "base_cost": round(base_cost, 2),
+            "complexity_factor": round(complexity_factor, 2),
+            "location_multiplier": location_multiplier,
+            "estimated_cost": round(final_cost, 2),
+            "cost_range": {
+                "low": round(final_cost * 0.8, 2),
+                "high": round(final_cost * 1.2, 2)
+            }
+        }
+        
+        cost_estimates.append(cost_estimate)
+        total_estimated_cost += final_cost
+    
+    # Categorize by priority and timeline
+    priority_items = []
+    timeline_recommendations = []
+    
+    for estimate in cost_estimates:
+        if estimate["estimated_cost"] > 5000:
+            priority_items.append({
+                "item": estimate["item"],
+                "priority": "High",
+                "timeline": "Immediate (0-3 months)",
+                "reason": "High cost item requiring immediate attention"
+            })
+        elif estimate["estimated_cost"] > 2000:
+            priority_items.append({
+                "item": estimate["item"],
+                "priority": "Medium",
+                "timeline": "Short-term (3-6 months)",
+                "reason": "Moderate cost item for near-term planning"
+            })
+        else:
+            priority_items.append({
+                "item": estimate["item"],
+                "priority": "Low",
+                "timeline": "Long-term (6-12 months)",
+                "reason": "Lower cost item for future planning"
+            })
+    
+    # Generate financing recommendations
+    financing_options = []
+    if total_estimated_cost > 10000:
+        financing_options.append("Consider home equity loan for major repairs")
+    if total_estimated_cost > 5000:
+        financing_options.append("Personal loan or credit line for moderate repairs")
+    if total_estimated_cost < 5000:
+        financing_options.append("Cash payment or credit card for minor repairs")
+    
+    return {
+        "property_info": {
+            "address": property_address,
+            "sqft": property_sqft,
+            "age_years": property_age,
+            "location": location,
+            "estimation_date": datetime.now().isoformat()
+        },
+        "cost_estimates": cost_estimates,
+        "summary": {
+            "total_estimated_cost": round(total_estimated_cost, 2),
+            "cost_range": {
+                "low": round(total_estimated_cost * 0.8, 2),
+                "high": round(total_estimated_cost * 1.2, 2)
+            },
+            "number_of_items": len(maintenance_items),
+            "average_cost_per_item": round(total_estimated_cost / len(maintenance_items), 2)
+        },
+        "prioritization": {
+            "high_priority": [item for item in priority_items if item["priority"] == "High"],
+            "medium_priority": [item for item in priority_items if item["priority"] == "Medium"],
+            "low_priority": [item for item in priority_items if item["priority"] == "Low"]
+        },
+        "recommendations": {
+            "financing_options": financing_options,
+            "timeline": timeline_recommendations,
+            "cost_saving_tips": [
+                "Get multiple quotes for major repairs",
+                "Consider DIY for minor maintenance items",
+                "Plan repairs during off-season for better pricing",
+                "Bundle related repairs for contractor discounts"
+            ]
+        }
+    }

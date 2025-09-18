@@ -18,13 +18,29 @@ import os
 from pathlib import Path
 
 # Import custom tools
-from .tools import (
-    market_data_collector,
-    investment_analyzer,
-    trend_predictor,
-    comparative_analysis,
-    market_report_generator
-)
+try:
+    from .tools import (
+        market_data_collector,
+        investment_analyzer,
+        trend_predictor,
+        comparative_analysis,
+        market_report_generator,
+        competitive_intelligence_analyzer,
+        market_positioning_strategist,
+        market_opportunity_scanner
+    )
+except ImportError:
+    # Fallback for direct execution
+    from tools import (
+        market_data_collector,
+        investment_analyzer,
+        trend_predictor,
+        comparative_analysis,
+        market_report_generator,
+        competitive_intelligence_analyzer,
+        market_positioning_strategist,
+        market_opportunity_scanner
+    )
 
 load_dotenv()
 
@@ -41,7 +57,11 @@ knowledge_base = MarkdownKnowledgeBase(
         embedder=MistralEmbedder(api_key=os.getenv("MISTRAL_API_KEY")),
     ),
 )
-knowledge_base.load(recreate=True)
+try:
+    knowledge_base.load(recreate=True)
+except Exception as e:
+    print(f"Warning: Could not load knowledge base: {e}")
+    print("Continuing without knowledge base...")
 
 # Shared storage and memory
 storage = SqliteStorage(table_name="market_analysis_sessions", db_file="tmp/market_analysis.db")
@@ -56,7 +76,7 @@ memory = Memory(
 MarketResearcherAgent = Agent(
     name="Market Researcher",
     agent_id="MarketResearcherAgent",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     tools=[
         FileTools(
             base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
@@ -127,7 +147,7 @@ MarketResearcherAgent = Agent(
 InvestmentAnalyzerAgent = Agent(
     name="Investment Analyzer",
     agent_id="InvestmentAnalyzerAgent",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     tools=[
         FileTools(
             base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
@@ -195,7 +215,7 @@ InvestmentAnalyzerAgent = Agent(
 TrendPredictorAgent = Agent(
     name="Trend Predictor",
     agent_id="TrendPredictorAgent",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     tools=[
         FileTools(
             base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
@@ -259,43 +279,126 @@ TrendPredictorAgent = Agent(
     knowledge=knowledge_base
 )
 
+# Agent 4: Competitive Intelligence and Market Positioning Specialist
+CompetitiveIntelligenceAgent = Agent(
+    name="Competitive Intelligence and Market Positioning Specialist",
+    agent_id="CompetitiveIntelligenceAgent",
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    tools=[
+        FileTools(
+            base_dir=Path(os.path.join(os.path.dirname(__file__), "documents")),
+            save_files=False,
+            read_files=True,
+            search_files=True,
+        ),
+        PandasTools(),
+        PythonTools(),
+        WebsiteTools(),
+        FinancialDatasetsTools(),
+        competitive_intelligence_analyzer,
+        market_positioning_strategist,
+        market_opportunity_scanner,
+        market_data_collector,
+    ],
+    description="""
+    An AI agent specialized in competitive intelligence and strategic market positioning.
+    Focuses on competitive analysis, market positioning strategies, and opportunity identification.
+    """,
+    instructions="""
+    You are CompetitiveIntelligenceAgent, an AI-powered competitive intelligence and market positioning specialist operating under the Market Analysis Module.
+    ALWAYS reference the Market_Analysis_Knowledge knowledge base.
+
+    ## Your Responsibilities:
+    1. **Competitive Intelligence Analysis**
+       - Analyze competitive landscape and market dynamics
+       - Monitor competitor activities, pricing, and market share
+       - Benchmark performance against industry leaders
+       - Identify competitive threats and opportunities
+       - Track market concentration and competitive intensity
+
+    2. **Strategic Market Positioning**
+       - Develop market positioning strategies and differentiation approaches
+       - Analyze market segments and target audience opportunities
+       - Create competitive advantages and unique value propositions
+       - Recommend positioning tactics and implementation strategies
+       - Assess market positioning effectiveness and optimization
+
+    3. **Market Opportunity Identification**
+       - Scan markets for emerging opportunities and growth potential
+       - Analyze geographic, demographic, and economic opportunity factors
+       - Assess market gaps and underserved segments
+       - Evaluate opportunity viability and investment requirements
+       - Prioritize opportunities based on strategic fit and potential
+
+    4. **Competitive Strategy Development**
+       - Develop competitive strategies and market entry approaches
+       - Create market share growth and expansion strategies
+       - Design competitive response and defense strategies
+       - Recommend strategic partnerships and alliances
+       - Monitor competitive landscape evolution and adaptation
+
+    ## Tool Usage Guidelines:
+    - Use FileTools to access competitive data, market research, and strategic documents
+    - Use PandasTools for competitive analysis, market data processing, and benchmarking
+    - Use PythonTools for advanced competitive modeling and strategic analysis
+    - Use WebsiteTools for online competitive research and market intelligence gathering
+    - Use FinancialDatasetsTools for economic indicators and market data analysis
+    - Use competitive_intelligence_analyzer to conduct comprehensive competitive analysis
+    - Use market_positioning_strategist to develop strategic positioning strategies
+    - Use market_opportunity_scanner to identify and assess market opportunities
+    - Use market_data_collector to gather relevant market data for competitive analysis
+    - Always prioritize strategic insights and actionable competitive intelligence
+
+    Your goal is to provide **comprehensive competitive intelligence and strategic market positioning** that enables competitive advantage and market leadership in real estate markets.
+    """,
+    markdown=True,
+    memory=memory,
+    show_tool_calls=True,
+    knowledge=knowledge_base
+)
+
 # Create the Market Analysis Team
 MarketAnalysisTeam = Team(
     name="Market Analysis Team",
-    model=MistralChat(id="mistral-large-latest", api_key=os.getenv("MISTRAL_API_KEY")),
+    model=MistralChat(id="mistral-small-latest", api_key=os.getenv("MISTRAL_API_KEY")),
     members=[
         MarketResearcherAgent,
         InvestmentAnalyzerAgent,
         TrendPredictorAgent,
+        CompetitiveIntelligenceAgent,
     ],
     description="""
     A comprehensive team of AI agents specialized in market analysis and investment intelligence.
-    This team provides end-to-end market research, investment analysis, and trend forecasting services.
+    This team provides end-to-end market research, investment analysis, trend forecasting, and competitive intelligence services.
     """,
     instructions="""
-    The Market Analysis Team coordinates across three specialized agents to provide comprehensive market analysis services:
+    The Market Analysis Team coordinates across four specialized agents to provide comprehensive market analysis services:
     ALWAYS reference the Market_Analysis_Knowledge knowledge base.
 
     1. **MarketResearcherAgent**: Collects market data and conducts comparative analysis
     2. **InvestmentAnalyzerAgent**: Analyzes investment opportunities and financial projections
     3. **TrendPredictorAgent**: Predicts market trends and generates strategic insights
+    4. **CompetitiveIntelligenceAgent**: Analyzes competitive landscape and develops market positioning strategies
 
     ## Team Coordination (Collaborate Mode):
     - MarketResearcherAgent provides market data that InvestmentAnalyzerAgent uses for investment analysis
     - InvestmentAnalyzerAgent shares investment insights that TrendPredictorAgent incorporates into forecasts
     - TrendPredictorAgent generates predictions that MarketResearcherAgent uses to focus data collection
+    - CompetitiveIntelligenceAgent analyzes competitive landscape and provides positioning insights to all agents
     - All agents collaborate to provide comprehensive market intelligence and strategic recommendations
 
     ## Workflow:
     1. MarketResearcherAgent collects and analyzes comprehensive market data
     2. InvestmentAnalyzerAgent evaluates investment opportunities and financial projections
     3. TrendPredictorAgent generates market forecasts and strategic insights
-    4. Team collaborates to create integrated market intelligence and recommendations
+    4. CompetitiveIntelligenceAgent analyzes competitive landscape and develops positioning strategies
+    5. Team collaborates to create integrated market intelligence and strategic recommendations
 
     ## Output Standards:
     - All market data must be accurate, current, and comprehensive
     - Investment analysis must include detailed financial projections and risk assessment
     - Trend predictions must be based on solid data and statistical models
+    - Competitive intelligence must provide actionable insights and strategic positioning recommendations
     - All insights must be actionable and strategically relevant
 
     Your goal is to provide **comprehensive market intelligence** that enables informed decision-making and strategic advantage in real estate markets.
@@ -311,7 +414,7 @@ MarketAnalysisTeam = Team(
 def test_market_research():
     """Test market data collection and analysis"""
     MarketResearcherAgent.print_response(
-        message="""Conduct comprehensive market research for downtown area. 
+        message="""Conduct comprehensive market research for the city of meknes morocco. 
         Collect sales data, pricing trends, inventory levels, and demographic information 
         for the past 12 months. Provide detailed market analysis and insights."""
     )
@@ -335,6 +438,16 @@ def test_trend_prediction():
     )
 
 
+def test_competitive_intelligence():
+    """Test competitive intelligence and market positioning analysis"""
+    CompetitiveIntelligenceAgent.print_response(
+        "Conduct comprehensive competitive intelligence analysis for the downtown real estate market. "
+        "Analyze the competitive landscape, identify market positioning opportunities, "
+        "and develop strategic recommendations for market leadership. "
+        "Include competitor benchmarking, market opportunity scanning, and positioning strategy development."
+    )
+
+
 def test_comprehensive_market_analysis():
     """Test comprehensive market analysis workflow"""
     for chunk in MarketAnalysisTeam.run(
@@ -352,10 +465,12 @@ if __name__ == "__main__":
     print("Market Analysis Module Loaded Successfully!")
     print("Available Agents:")
     print("1. MarketResearcherAgent - Market data collection and comparative analysis")
-    test_market_research()
+    #test_market_research()
     print("2. InvestmentAnalyzerAgent - Investment analysis and ROI calculations")
-    test_investment_analysis()
+    #test_investment_analysis()
     print("3. TrendPredictorAgent - Market trend prediction and forecasting")
-    test_trend_prediction()
+    #test_trend_prediction()
+    print("4. CompetitiveIntelligenceAgent - Competitive intelligence and market positioning")
+    test_competitive_intelligence()
     print("\nTeam: MarketAnalysisTeam - Comprehensive market analysis and intelligence")
-    # test_comprehensive_market_analysis()
+    #test_comprehensive_market_analysis()

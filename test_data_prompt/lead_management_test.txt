@@ -1,0 +1,113 @@
+LEAD MANAGEMENT TEST DATA
+=========================
+
+Lead Database Information:
+- Total leads: 247
+- Active leads: 89
+- Qualified leads: 34
+- Hot leads: 12
+- Cold leads: 155
+
+Lead Profiles:
+
+1. Sarah Johnson (Hot Lead)
+   - Contact: sarah.johnson@email.com, (555) 123-4567
+   - Budget: $500,000 - $650,000
+   - Timeline: 2-3 months
+   - Location: Suburban area, good schools
+   - Status: Pre-approved, actively viewing
+   - Source: Website inquiry
+   - Last contact: 2 days ago
+   - Notes: First-time buyer, very motivated, prefers new construction
+
+2. Michael Chen (Qualified Lead)
+   - Contact: m.chen@company.com, (555) 987-6543
+   - Budget: $800,000 - $1,200,000
+   - Timeline: 6 months
+   - Location: Downtown luxury condos
+   - Status: Pre-qualified, researching
+   - Source: Referral from past client
+   - Last contact: 1 week ago
+   - Notes: Investment property, experienced investor
+
+3. Jennifer Martinez (Warm Lead)
+   - Contact: j.martinez@email.com, (555) 456-7890
+   - Budget: $350,000 - $450,000
+   - Timeline: 4-6 months
+   - Location: First-time buyer area
+   - Status: Initial consultation completed
+   - Source: Social media ad
+   - Last contact: 3 days ago
+   - Notes: Needs education on process, price-sensitive
+
+4. Robert Williams (Cold Lead)
+   - Contact: r.williams@email.com, (555) 321-0987
+   - Budget: $600,000 - $750,000
+   - Timeline: 12+ months
+   - Location: Not specified
+   - Status: Information gathering
+   - Source: Open house sign-in
+   - Last contact: 3 weeks ago
+   - Notes: Just starting research, not ready to buy
+
+Lead Scoring Data:
+- Email engagement rate: 23%
+- Website visit frequency: 45%
+- Response rate: 18%
+- Conversion rate: 8.5%
+- Average time to conversion: 4.2 months
+
+Communication History:
+- Email campaigns sent: 156
+- Phone calls made: 89
+- Text messages sent: 234
+- In-person meetings: 23
+- Virtual showings: 45
+
+Lead Sources:
+- Website: 35%
+- Referrals: 28%
+- Social media: 18%
+- Open houses: 12%
+- Cold calls: 7%
+
+Lead Nurturing Campaigns:
+1. First-time buyer education series
+2. Market update newsletter
+3. Property alert notifications
+4. Investment opportunity alerts
+5. Market trend reports
+
+Follow-up Schedule:
+- Hot leads: Daily contact
+- Qualified leads: 2-3 times per week
+- Warm leads: Weekly contact
+- Cold leads: Monthly nurturing
+
+Lead Qualification Criteria:
+- Budget confirmed: 40%
+- Timeline established: 35%
+- Pre-approval status: 25%
+- Location preferences: 60%
+- Motivation level: 45%
+
+CRM Data:
+- Lead source tracking: Active
+- Communication logging: Complete
+- Task management: Automated
+- Pipeline stages: 6 stages
+- Conversion tracking: Real-time
+
+Performance Metrics:
+- Lead response time: 2.3 hours
+- Follow-up completion: 87%
+- Lead quality score: 7.2/10
+- Customer satisfaction: 4.6/5
+- Referral rate: 34%
+
+Next Actions:
+- Schedule follow-up calls for hot leads
+- Send market updates to qualified leads
+- Re-engage cold leads with new content
+- Update lead profiles with recent activity
+- Analyze conversion patterns for optimization
